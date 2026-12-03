@@ -1,0 +1,4649 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-palette="pink" data-brightness="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mecanize — Revise mecanismos de reação</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    :root {
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Default: Pink + Light */
+      --bg-canvas: #fff5f8;
+      --bg-gradient: radial-gradient(circle at 12% 10%, #ffe4ef 0%, #fff5f8 45%, #ffffff 100%);
+      --surface: #ffffff;
+      --surface-soft: #fff0f5;
+      --surface-elevated: #ffffff;
+      --border: #f8cce0;
+      --border-strong: #f472b6;
+      --text-primary: #2d1220;
+      --text-secondary: #6e4559;
+      --text-muted: #9b7386;
+      --accent: #e11d74;
+      --accent-hover: #be185d;
+      --accent-soft: #fce7f3;
+      --accent-contrast: #ffffff;
+      --secondary: #f43f5e;
+      --shadow-sm: 0 4px 14px rgba(225, 29, 116, 0.08);
+      --shadow-md: 0 12px 32px rgba(225, 29, 116, 0.14);
+      --shadow-lg: 0 20px 48px rgba(45, 18, 32, 0.14);
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --cp-color: #f59e0b;
+      --trail-stroke: #f9a8d4;
+      --trail-active: #e11d74;
+      --menu-pink: #e11d74;
+    }
+
+    html[data-palette="pink"][data-brightness="dark"] {
+      --bg-canvas: #140910;
+      --bg-gradient: radial-gradient(circle at 15% 12%, #2c1021 0%, #140910 55%, #0d060b 100%);
+      --surface: #21101b;
+      --surface-soft: #2d1624;
+      --surface-elevated: #2a1422;
+      --border: #4d243c;
+      --border-strong: #f472b6;
+      --text-primary: #fdf2f8;
+      --text-secondary: #eab8d1;
+      --text-muted: #b8849f;
+      --accent: #fb7185;
+      --accent-hover: #f43f5e;
+      --accent-soft: rgba(251, 113, 133, 0.16);
+      --accent-contrast: #1b0912;
+      --secondary: #ec4899;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.6);
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(52, 211, 153, 0.45);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.45);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --warning-border: rgba(251, 191, 36, 0.45);
+      --trail-stroke: #612c4b;
+      --trail-active: #fb7185;
+      --menu-pink: #fb7185;
+    }
+
+    html[data-palette="purple"][data-brightness="light"] {
+      --bg-canvas: #f5f3ff;
+      --bg-gradient: radial-gradient(circle at 12% 10%, #ede9fe 0%, #f5f3ff 45%, #ffffff 100%);
+      --surface: #ffffff;
+      --surface-soft: #f3efff;
+      --surface-elevated: #ffffff;
+      --border: #ddd6fe;
+      --border-strong: #8b5cf6;
+      --text-primary: #1e1035;
+      --text-secondary: #534275;
+      --text-muted: #7d6fa0;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-soft: #ede9fe;
+      --accent-contrast: #ffffff;
+      --secondary: #9333ea;
+      --shadow-sm: 0 4px 14px rgba(124, 58, 237, 0.08);
+      --shadow-md: 0 12px 32px rgba(124, 58, 237, 0.14);
+      --shadow-lg: 0 20px 48px rgba(30, 16, 53, 0.14);
+      --trail-stroke: #c4b5fd;
+      --trail-active: #7c3aed;
+      --menu-pink: #e11d74;
+    }
+
+    html[data-palette="purple"][data-brightness="dark"] {
+      --bg-canvas: #0e091b;
+      --bg-gradient: radial-gradient(circle at 15% 12%, #231445 0%, #0e091b 55%, #090612 100%);
+      --surface: #18112c;
+      --surface-soft: #23193f;
+      --surface-elevated: #21173b;
+      --border: #3a2a66;
+      --border-strong: #a78bfa;
+      --text-primary: #f5f3ff;
+      --text-secondary: #cbc1f0;
+      --text-muted: #9487c4;
+      --accent: #a78bfa;
+      --accent-hover: #8b5cf6;
+      --accent-soft: rgba(167, 139, 250, 0.18);
+      --accent-contrast: #120b24;
+      --secondary: #c084fc;
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.38);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.48);
+      --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.65);
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(52, 211, 153, 0.45);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.45);
+      --warning: #fbbf24;
+      --warning-bg: rgba(245, 158, 11, 0.15);
+      --warning-border: rgba(251, 191, 36, 0.45);
+      --trail-stroke: #433273;
+      --trail-active: #a78bfa;
+      --menu-pink: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.48;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    sub, sup {
+      font-size: 0.72em;
+      line-height: 0;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      margin-right: auto;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      display: grid;
+      place-items: center;
+      color: var(--accent-contrast);
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 1.14rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .menu-btn {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 12px;
+      border: 1.5px solid color-mix(in srgb, var(--menu-pink) 42%, var(--border));
+      background: var(--surface);
+      color: var(--menu-pink);
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .menu-btn:hover {
+      background: color-mix(in srgb, var(--menu-pink) 14%, var(--surface));
+      border-color: var(--menu-pink);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 8px 10px;
+        padding: 10px 14px;
+      }
+
+      .brand {
+        grid-column: 1;
+        grid-row: 1;
+        margin-right: 0;
+        gap: 10px;
+      }
+
+      .menu-btn {
+        grid-column: 2;
+        grid-row: 1;
+        width: 40px;
+        height: 40px;
+      }
+
+      #header-mode-pill {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: start;
+        font-size: 0.75rem;
+        padding: 4px 10px;
+      }
+    }
+
+    /* Main Container */
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 18px 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--secondary));
+      color: var(--accent-contrast);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text-primary);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-soft);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    /* Home Screen */
+    .hero {
+      text-align: center;
+      max-width: 820px;
+      margin: 8px auto 26px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .hero h1 {
+      font-size: clamp(1.75rem, 3.8vw, 2.75rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--text-secondary);
+      font-size: 1.02rem;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .modes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+    }
+
+    .mode-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .mode-order {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .mode-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+    }
+
+    .mode-card h3 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .mode-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .stages-strip {
+      margin-top: 26px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .stages-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stage-pill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.82rem;
+    }
+
+    .stage-pill-card strong {
+      display: block;
+      color: var(--accent);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 3px;
+    }
+
+    /* Setup Screen */
+    .setup-wrap {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .setup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .count-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .count-chip {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-primary);
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .count-chip.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    .player-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .player-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .player-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .player-tab svg {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 600px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-text {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-primary);
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .input-text:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Gender Selector ABOVE Avatar Grid */
+    .gender-selector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .gender-selector-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .avatar-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .avatar-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 10px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .avatar-option:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .avatar-option svg {
+      width: 66px;
+      height: 66px;
+    }
+
+    .avatar-role {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .avatar-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* PeerJS Lobby Box */
+    .lobby-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1.5px dashed var(--border-strong);
+    }
+
+    .room-code-display {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .roster-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .roster-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Game Screen Layout */
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(340px, 0.92fr) minmax(420px, 1.18fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .game-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Board Panel */
+    .board-card {
+      padding: 14px 16px;
+    }
+
+    .board-hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hud-stat {
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .hud-stat span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .hud-stat strong {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .board-stage-banner {
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .trail-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 600 / 610;
+      background: var(--surface-soft);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    @media (min-width: 1025px) {
+      .board-card {
+        position: sticky;
+        top: 72px;
+      }
+
+      .trail-wrapper {
+        width: min(100%, calc((100vh - 242px) * 600 / 610));
+        max-height: calc(100vh - 242px);
+        margin: 0 auto;
+      }
+
+      .team-strip {
+        margin-top: 8px;
+      }
+
+      .card-face {
+        padding: 16px 18px;
+        max-height: calc(100vh - 88px);
+        overflow-y: auto;
+      }
+
+      .card-meta {
+        margin-bottom: 8px;
+      }
+
+      .voter-banner {
+        padding: 8px 12px;
+        margin-bottom: 10px;
+      }
+
+      .question-text {
+        font-size: 1.02rem;
+        margin-bottom: 12px;
+      }
+
+      .options-list {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .option-btn {
+        padding: 9px 12px;
+        font-size: 0.9rem;
+      }
+
+      .debate-panel {
+        padding: 12px;
+        margin-top: 10px;
+      }
+
+      .chat-messages {
+        max-height: 112px;
+      }
+    }
+
+    .trail-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .island-node {
+      cursor: default;
+      transition: transform 0.3s ease;
+    }
+
+    .island-bubble {
+      transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
+    }
+
+    #team-pawn {
+      transition: transform 0.58s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes pawnHop {
+      0% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-22px) scale(1.22); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pawnSlideBack {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-10px) scale(0.92); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .pawn-hopping #pawn-visual {
+      animation: pawnHop 0.58s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .pawn-retreating #pawn-visual {
+      animation: pawnSlideBack 0.58s ease-in-out;
+    }
+
+    .team-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .team-member-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .team-member-pill.voted {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    /* 3D Card Flip Container */
+    .card-3d-scene {
+      perspective: 1400px;
+      width: 100%;
+    }
+
+    .card-3d-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-3d-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 22px;
+    }
+
+    .card-face-front {
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-face-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-3d-inner.is-flipped .card-face-front {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .card-3d-inner.is-flipped .card-face-back {
+      position: relative;
+      inset: auto;
+      pointer-events: auto;
+    }
+
+    .card-3d-inner:not(.is-flipped) .card-face-back {
+      pointer-events: none;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .voter-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 800;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-primary);
+      text-align: left;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--surface);
+      transform: translateX(3px);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.86rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    /* Privacy Handoff Overlay inside card */
+    .handoff-box {
+      padding: 28px 18px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 2px dashed var(--border-strong);
+      margin: 12px 0;
+    }
+
+    .handoff-box h4 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 10px 0 6px;
+    }
+
+    /* Debate Panel */
+    .debate-panel {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .debate-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .debate-header h4 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .votes-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .vote-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .vote-pill strong {
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+
+    .chat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chat-messages {
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-right: 4px;
+    }
+
+    .chat-msg {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .chat-msg.ai-msg {
+      background: var(--accent-soft);
+      border-color: var(--border-strong);
+    }
+
+    .chat-msg-author {
+      font-weight: 800;
+      font-size: 0.76rem;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .final-choice-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .final-choice-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .final-choice-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .final-choice-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-primary);
+      text-align: left;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .final-choice-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .reselect-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    @media (max-width: 560px) {
+      .reselect-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .reselect-opt {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .reselect-opt.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Card Back Feedback */
+    .result-banner {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid;
+    }
+
+    .result-banner.correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .result-banner.wrong {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .result-banner h3 {
+      font-size: 1.12rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .explanation-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .explanation-box h4 {
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    /* Collapsible Side Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 5, 16, 0.52);
+      backdrop-filter: blur(3px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: min(500px, 94vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      transform: translateX(104%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-head h2 {
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .drawer-tab-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .drawer-tab-btn.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .setting-group {
+      margin-bottom: 18px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .setting-group h4 {
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--text-secondary);
+    }
+
+    .setting-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .setting-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .setting-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Album Stickers inside Drawer */
+    .album-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .album-filter-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .album-filter-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    .album-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sticker-scene {
+      perspective: 1100px;
+      cursor: pointer;
+    }
+
+    .sticker-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .sticker-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .sticker-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sticker-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      background: var(--surface);
+      border-color: var(--accent);
+      overflow-y: auto;
+    }
+
+    .sticker-inner.flipped .sticker-front {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .sticker-inner.flipped .sticker-back {
+      position: relative;
+      inset: auto;
+      pointer-events: auto;
+    }
+
+    .sticker-inner:not(.flipped) .sticker-back {
+      pointer-events: none;
+    }
+
+    .sticker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .sticker-q {
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .sticker-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+    }
+
+    .sticker-opt {
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .sticker-opt.is-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .sticker-hint {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .help-block {
+      margin-bottom: 14px;
+      padding: 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .help-block h4 {
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    .help-block ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Victory Screen */
+    .victory-card {
+      max-width: 760px;
+      margin: 16px auto;
+      text-align: center;
+      padding: 32px 24px;
+    }
+
+    .victory-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 600px) {
+      .victory-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-primary);
+      color: var(--surface);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      z-index: 150;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="6" r="3"></circle>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="18" r="3"></circle>
+          <line x1="10.4" y1="8.5" x2="7.5" y2="15.4"></line>
+          <line x1="13.6" y1="8.5" x2="16.5" y2="15.4"></line>
+          <line x1="9" y1="18" x2="15" y2="18"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Mecanize</div>
+        <div class="brand-sub">Revise mecanismos de reação</div>
+      </div>
+    </div>
+
+    <span id="header-mode-pill" class="status-pill hidden"></span>
+
+    <button id="open-menu-btn" class="menu-btn" type="button" aria-label="Abrir Menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <line x1="4" y1="6.5" x2="20" y2="6.5"></line>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <line x1="4" y1="17.5" x2="20" y2="17.5"></line>
+      </svg>
+    </button>
+  </header>
+
+  <main class="app-shell">
+    <!-- SCREEN 1: HOME -->
+    <section id="screen-home">
+      <div class="hero">
+        <div class="hero-badge">⚗️ Reatores Químicos II • Revisão Cooperativa</div>
+        <h1>Domine a lógica dos mecanismos em catálise heterogênea</h1>
+        <p>
+          Inspirado na mecânica cooperativa do jogo <em>Vikings</em> (Journal of Chemical Education): vote em segredo, debata divergências com sua equipe e avance pela trilha de 15 casas com 5 checkpoints até a lei global <strong>−r'<sub>A</sub></strong>.
+        </p>
+      </div>
+
+      <!-- EXATAMENTE NESTA ORDEM -->
+      <div class="modes-grid">
+        <button class="mode-card" type="button" onclick="selectGameMode('online')">
+          <span class="mode-order">1</span>
+          <div>
+            <div class="mode-icon">🌐</div>
+            <h3>Sala por Código</h3>
+            <p>Multiplayer online na nuvem para 2 a 5 jogadores (funciona no mesmo Wi-Fi, em redes diferentes ou dados móveis 4G/5G). Crie uma sala (ex.: <code>CAT-4821</code>) ou entre pelo código.</p>
+          </div>
+          <span class="btn btn-primary btn-sm">Criar ou Entrar →</span>
+        </button>
+
+        <button class="mode-card" type="button" onclick="selectGameMode('local')">
+          <span class="mode-order">2</span>
+          <div>
+            <div class="mode-icon">🤝</div>
+            <h3>Cooperativo Local</h3>
+            <p>2 a 5 jogadores no mesmo celular ou computador. Tela de transição entre turnos mantém os votos secretos até a revelação para o debate.</p>
+          </div>
+          <span class="btn btn-primary btn-sm">Jogar Juntos →</span>
+        </button>
+
+        <button class="mode-card" type="button" onclick="selectGameMode('solo')">
+          <span class="mode-order">3</span>
+          <div>
+            <div class="mode-icon">🤖</div>
+            <h3>Solo com "Engenheiro IA"</h3>
+            <p>Forme dupla com o parceiro virtual <strong>Engenheiro IA</strong>. Sem dicas antes do voto; quando houver divergência, ele entra no chat com argumento técnico da etapa.</p>
+          </div>
+          <span class="btn btn-primary btn-sm">Formar Dupla →</span>
+        </button>
+      </div>
+
+      <div class="stages-strip">
+        <div class="stage-pill-card">
+          <strong>Etapa 1 • Casas 1–3</strong>
+          Tipo de mecanismo, adsorção e sítios (S, S<sub>1</sub>/S<sub>2</sub>, Eley-Rideal).
+        </div>
+        <div class="stage-pill-card">
+          <strong>Etapa 2 • Casas 4–6</strong>
+          Etapa limitante e taxas elementares (r<sub>AD</sub>, r<sub>S</sub>, r<sub>D</sub>).
+        </div>
+        <div class="stage-pill-card">
+          <strong>Etapa 3 • Casas 7–9</strong>
+          Quase-equilíbrio (r/k ≈ 0) e concentrações superficiais.
+        </div>
+        <div class="stage-pill-card">
+          <strong>Etapa 4 • Casas 10–12</strong>
+          Balanço de sítios (C<sub>t</sub>) e isolamento de C<sub>v</sub>.
+        </div>
+        <div class="stage-pill-card">
+          <strong>Etapa 5 • Casas 13–15</strong>
+          Lei global (−r'<sub>A</sub>), K<sub>p</sub>, expoente e pressões.
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: SETUP / LOBBY -->
+    <section id="screen-setup" class="hidden">
+      <div class="card setup-wrap">
+        <div class="setup-header">
+          <div>
+            <h2 id="setup-title">Configurar Equipe</h2>
+            <p id="setup-subtitle" style="color: var(--text-secondary); font-size: 0.9rem;"></p>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="goHome()">← Trocar Modo</button>
+        </div>
+
+        <!-- Online sub-mode switch (Create vs Join) -->
+        <div id="online-action-bar" class="hidden" style="margin-bottom: 16px;">
+          <div class="segmented">
+            <button id="tab-create-room" class="seg-btn active" type="button" onclick="setOnlineRole('host')">➕ Criar Sala</button>
+            <button id="tab-join-room" class="seg-btn" type="button" onclick="setOnlineRole('guest')">🔑 Entrar com Código</button>
+          </div>
+        </div>
+
+        <!-- Guest join code input -->
+        <div id="online-join-box" class="hidden" style="margin-bottom: 16px;">
+          <div class="field" style="max-width: 340px;">
+            <label for="join-room-input">Código da Sala (ex.: CAT-4821 ou apenas 4821)</label>
+            <input id="join-room-input" class="input-text" type="text" placeholder="CAT-4821" maxlength="10" style="text-transform: uppercase; letter-spacing: 0.06em;" />
+          </div>
+          <div id="join-connecting-status" class="hidden" style="margin-top:8px; font-size:0.84rem; font-weight:700; color:var(--accent);"></div>
+        </div>
+
+        <!-- Local player count selector (2 to 5) -->
+        <div id="local-count-bar" class="hidden" style="margin-bottom: 16px;">
+          <div class="field">
+            <label>Quantidade de Jogadores (2 a 5 — padrão Vikings)</label>
+            <div class="count-selector">
+              <button class="count-chip active" type="button" onclick="setLocalPlayerCount(2)">2 Jogadores</button>
+              <button class="count-chip" type="button" onclick="setLocalPlayerCount(3)">3 Jogadores</button>
+              <button class="count-chip" type="button" onclick="setLocalPlayerCount(4)">4 Jogadores</button>
+              <button class="count-chip" type="button" onclick="setLocalPlayerCount(5)">5 Jogadores</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local player tabs -->
+        <div id="local-player-tabs" class="player-tabs hidden"></div>
+
+        <!-- Player name input -->
+        <div class="form-row">
+          <div class="field">
+            <label id="player-name-label" for="player-name-input">Nome do Jogador</label>
+            <input id="player-name-input" class="input-text" type="text" maxlength="22" placeholder="Digite seu nome..." oninput="updateActiveSetupName(this.value)" />
+          </div>
+          <div id="solo-ai-preview" class="hidden" style="display:flex; align-items:center; gap:10px; padding:8px 14px; border-radius:12px; background:var(--surface-soft); border:1px solid var(--border);">
+            <div id="solo-ai-svg" style="width:40px; height:40px;"></div>
+            <div style="font-size:0.82rem;">
+              <strong>Engenheiro IA</strong>
+              <div style="color:var(--text-muted);">Parceiro virtual pronto</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GENDER SELECTOR WELL ABOVE AVATAR GRID -->
+        <div class="gender-selector-bar">
+          <span class="gender-selector-label">Escolha o estilo dos personagens:</span>
+          <div class="segmented" role="group" aria-label="Alternar entre Personagens Femininos e Masculinos">
+            <button id="gender-btn-F" class="seg-btn active" type="button" onclick="setAvatarGender('F')">
+              ♀ Personagens Femininos
+            </button>
+            <button id="gender-btn-M" class="seg-btn" type="button" onclick="setAvatarGender('M')">
+              ♂ Personagens Masculinos
+            </button>
+          </div>
+        </div>
+
+        <!-- Avatar Grid -->
+        <div id="avatar-grid" class="avatar-grid"></div>
+
+        <!-- Online Lobby Area (visible after creating/joining room) -->
+        <div id="online-lobby-box" class="lobby-box hidden">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Código da Sala</div>
+              <div id="lobby-room-code" class="room-code-display">CAT-0000</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="copyRoomCode()">📋 Copiar Código</button>
+              <button id="btn-copy-link" class="btn btn-secondary btn-sm" type="button" onclick="copyRoomLink()">🔗 Copiar Link</button>
+            </div>
+          </div>
+          <div id="lobby-net-badge" style="margin-top:10px; font-size:0.8rem; font-weight:700; color:var(--accent);">
+            🟡 Conectando à rede online...
+          </div>
+          <div style="margin-top:10px; font-size:0.86rem; font-weight:700;">
+            Jogadores na sala (<span id="lobby-player-count">1</span>/5):
+            <span id="lobby-status-text" style="color:var(--text-muted); font-weight:600; margin-left:6px;">Aguardando colegas...</span>
+          </div>
+          <div id="lobby-roster" class="roster-list"></div>
+        </div>
+
+        <!-- Setup Footer Action -->
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px; flex-wrap:wrap;">
+          <button id="setup-primary-btn" class="btn btn-primary" type="button" onclick="handleSetupPrimaryAction()">
+            Iniciar Partida →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: GAMEPLAY -->
+    <section id="screen-game" class="hidden">
+      <div class="game-layout">
+        <!-- Left: Organic 15-Space Board -->
+        <div class="card board-card">
+          <div class="board-hud">
+            <div class="hud-stat">
+              <span>Casa Atual</span>
+              <strong id="hud-space">1 / 15</strong>
+            </div>
+            <div class="hud-stat">
+              <span>Checkpoint</span>
+              <strong id="hud-checkpoint">Casa 1</strong>
+            </div>
+            <div class="hud-stat">
+              <span>Acertos</span>
+              <strong id="hud-accuracy">0 / 0</strong>
+            </div>
+          </div>
+
+          <div class="board-stage-banner">
+            <span id="board-stage-label">Etapa 1: Tipo de Mecanismo, Adsorção e Sítios</span>
+            <span id="board-cp-tag" style="font-size:0.76rem; opacity:0.9;">🛡️ CP: 1</span>
+          </div>
+
+          <div class="trail-wrapper">
+            <svg id="board-svg" class="trail-svg" viewBox="0 0 600 610" aria-label="Tabuleiro de 15 casas com 5 checkpoints"></svg>
+          </div>
+
+          <div id="team-strip" class="team-strip"></div>
+        </div>
+
+        <!-- Right: 3D Flip Question / Voting / Debate Card -->
+        <div>
+          <div class="card-3d-scene">
+            <div id="active-card-3d" class="card-3d-inner">
+              <!-- FRONT FACE -->
+              <div class="card-face card-face-front">
+                <div class="card-meta">
+                  <span id="card-stage-badge" class="card-badge">Etapa 1 • Carta #1</span>
+                  <span id="card-phase-badge" class="status-pill" style="font-size:0.74rem;">Voto Secreto</span>
+                </div>
+
+                <!-- Privacy Handoff (Local Co-Op) -->
+                <div id="local-handoff" class="handoff-box hidden">
+                  <div id="handoff-avatar" style="width:62px; height:62px; margin:0 auto;"></div>
+                  <h4 id="handoff-title">Passe para o Jogador 2</h4>
+                  <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:14px;">
+                    O voto anterior foi guardado em segredo. Quando estiver com o dispositivo, clique abaixo para votar.
+                  </p>
+                  <button class="btn btn-primary" type="button" onclick="confirmLocalHandoff()">
+                    Estou pronto para votar →
+                  </button>
+                </div>
+
+                <!-- Question & Secret Voting Area -->
+                <div id="voting-area">
+                  <div id="voter-banner" class="voter-banner">
+                    <span id="voter-banner-left">Vez de votar</span>
+                    <span id="voter-banner-right" style="color:var(--accent);">Escolha A, B, C ou D</span>
+                  </div>
+
+                  <div id="card-question-text" class="question-text"></div>
+
+                  <div id="card-options-list" class="options-list"></div>
+
+                  <div id="vote-actions-row" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                    <span id="vote-wait-hint" style="font-size:0.82rem; color:var(--text-muted); font-weight:600;"></span>
+                    <button id="btn-concluir-vote" class="btn btn-primary" type="button" disabled onclick="submitSecretVote()">
+                      Concluir ✓
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Consensus Area (All voted equal) -->
+                <div id="consensus-panel" class="debate-panel hidden">
+                  <div class="debate-header">
+                    <h4>🎯 Consenso da Equipe!</h4>
+                  </div>
+                  <div id="consensus-votes" class="votes-summary"></div>
+                  <p id="consensus-text" style="font-size:0.88rem; margin-bottom:12px; font-weight:600;"></p>
+                  <button id="btn-confirm-consensus" class="btn btn-primary" type="button" onclick="confirmFinalAnswer()">
+                    Confirmar Resposta e Virar Carta ↻
+                  </button>
+                </div>
+
+                <!-- Divergence Debate + Chat + Final Choice -->
+                <div id="debate-panel" class="debate-panel hidden">
+                  <div class="debate-header">
+                    <h4>💬 Divergência — Painel de Debate</h4>
+                    <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Discutam antes da escolha final</span>
+                  </div>
+
+                  <div id="debate-votes-summary" class="votes-summary"></div>
+
+                  <!-- Group Chat -->
+                  <div class="chat-box">
+                    <div id="chat-messages" class="chat-messages"></div>
+                    <form class="chat-input-row" onsubmit="sendChatMessage(event)">
+                      <input id="chat-input" class="input-text" type="text" placeholder="Escreva seu argumento para o grupo..." style="padding:8px 12px; font-size:0.85rem;" />
+                      <button class="btn btn-secondary btn-sm" type="submit">Enviar</button>
+                    </form>
+                  </div>
+
+                  <!-- Explicit Final Choice Selector -->
+                  <div class="final-choice-box">
+                    <div class="final-choice-title">Qual resposta o grupo vai escolher para enviar?</div>
+                    <div id="final-choice-options" class="final-choice-options"></div>
+
+                    <!-- Re-select A/B/C/D freely if "Outra resposta" chosen -->
+                    <div id="reselect-box" class="hidden">
+                      <div style="font-size:0.8rem; font-weight:800; color:var(--accent); margin-bottom:4px;">
+                        Escolha livremente entre A, B, C e D e clique em Concluir:
+                      </div>
+                      <div id="reselect-grid" class="reselect-grid"></div>
+                    </div>
+
+                    <button id="btn-concluir-final" class="btn btn-primary" type="button" style="width:100%;" disabled onclick="confirmFinalAnswer()">
+                      Concluir e Enviar Resposta Final ↻
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BACK FACE (3D Flip Result) -->
+              <div class="card-face card-face-back">
+                <div>
+                  <div class="card-meta">
+                    <span id="back-stage-badge" class="card-badge">Resultado</span>
+                    <span id="back-choice-badge" class="status-pill" style="font-size:0.74rem;"></span>
+                  </div>
+
+                  <div id="result-banner" class="result-banner correct">
+                    <h3 id="result-title">✅ Resposta Correta!</h3>
+                    <p id="result-subtitle" style="font-size:0.88rem; font-weight:600;"></p>
+                  </div>
+
+                  <div id="wrong-why-box" class="explanation-box hidden" style="margin-top:12px; border-color:var(--danger-border); background:var(--danger-bg);">
+                    <h4 style="color:var(--danger);">Por que a alternativa marcada está errada?</h4>
+                    <p id="wrong-why-text"></p>
+                  </div>
+
+                  <div class="explanation-box" style="margin-top:12px;">
+                    <h4>Lógica Correta &amp; Por que funciona</h4>
+                    <p id="correct-logic-text"></p>
+                  </div>
+                </div>
+
+                <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+                  <button id="btn-next-step" class="btn btn-primary" type="button" onclick="proceedAfterFlip()">
+                    Avançar 1 Casa →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: VICTORY -->
+    <section id="screen-victory" class="hidden">
+      <div class="card victory-card">
+        <div style="font-size:3rem; margin-bottom:8px;">🏆⚗️</div>
+        <div class="hero-badge">15 Casas Conquistadas • Todos os 5 Checkpoints Superados</div>
+        <h2 style="font-size:1.9rem; font-weight:900; margin-bottom:8px;">Mecanismo Deduzido com Sucesso!</h2>
+        <p style="color:var(--text-secondary); max-width:560px; margin:0 auto;">
+          Sua equipe dominou desde o tipo de adsorção e etapa limitante até o quase-equilíbrio, balanço de sítios e a lei global −r'<sub>A</sub>.
+        </p>
+
+        <div id="victory-team" class="roster-list" style="justify-content:center; margin-top:18px;"></div>
+
+        <div class="victory-stats">
+          <div class="hud-stat">
+            <span>Rodadas Jogadas</span>
+            <strong id="vic-turns">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span>Taxa de Acerto</span>
+            <strong id="vic-acc">100%</strong>
+          </div>
+          <div class="hud-stat">
+            <span>Recuos a Checkpoints</span>
+            <strong id="vic-falls">0</strong>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:16px;">
+          <button class="btn btn-primary" type="button" onclick="playAgain()">🔄 Jogar Novamente</button>
+          <button class="btn btn-secondary" type="button" onclick="openDrawerTab('album')">🃏 Abrir Álbum (30 Cartas)</button>
+          <button class="btn btn-ghost" type="button" onclick="goHome()">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SIDE DRAWER (Settings, Help, 30-Card Album) -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeDrawer()"></div>
+  <aside id="side-drawer" class="side-drawer" aria-label="Menu Lateral">
+    <div class="drawer-head">
+      <h2>⚙️ Menu &amp; Álbum Vikings</h2>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="closeDrawer()">✕ Fechar</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button id="dtab-config" class="drawer-tab-btn active" type="button" onclick="switchDrawerTab('config')">🎨 Visual &amp; Som</button>
+      <button id="dtab-help" class="drawer-tab-btn" type="button" onclick="switchDrawerTab('help')">📖 Ajuda</button>
+      <button id="dtab-album" class="drawer-tab-btn" type="button" onclick="switchDrawerTab('album')">🃏 Álbum (30)</button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- TAB 1: CONFIG -->
+      <div id="dpanel-config">
+        <div class="setting-group">
+          <h4>Paleta de Cores</h4>
+          <div class="setting-options">
+            <button id="opt-pal-pink" class="setting-btn active" type="button" onclick="setPalette('pink')">🌸 Rosa e Branco</button>
+            <button id="opt-pal-purple" class="setting-btn" type="button" onclick="setPalette('purple')">💜 Roxo</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h4>Brilho da Interface</h4>
+          <div class="setting-options">
+            <button id="opt-bright-light" class="setting-btn active" type="button" onclick="setBrightness('light')">☀️ Modo Claro</button>
+            <button id="opt-bright-dark" class="setting-btn" type="button" onclick="setBrightness('dark')">🌙 Modo Escuro</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h4>Áudio (Web Audio API)</h4>
+          <div class="setting-options">
+            <button id="opt-sound-on" class="setting-btn active" type="button" onclick="setSoundEnabled(true)">🔊 Som Ligado</button>
+            <button id="opt-sound-off" class="setting-btn" type="button" onclick="setSoundEnabled(false)">🔇 Mudo</button>
+          </div>
+        </div>
+
+        <div id="drawer-match-controls" class="setting-group hidden">
+          <h4>Partida em Andamento</h4>
+          <button class="btn btn-secondary btn-sm" type="button" style="width:100%;" onclick="confirmAbandonMatch()">🏠 Sair para a Tela Inicial</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: HELP -->
+      <div id="dpanel-help" class="hidden">
+        <div class="help-block">
+          <h4>🎯 Objetivo do Jogo</h4>
+          <p>Revisar o raciocínio por trás da dedução de leis cinéticas em catálise heterogênea (Langmuir-Hinshelwood-Hougen-Watson e Eley-Rideal), avançando cooperativamente pelas <strong>15 casas</strong> do tabuleiro até completar a Etapa 5.</p>
+        </div>
+
+        <div class="help-block">
+          <h4>🧭 As 5 Etapas e os Checkpoints</h4>
+          <ul>
+            <li><strong>Etapa 1 (Casas 1–3 • CP Casa 1):</strong> Tipo de mecanismo, adsorção molecular/dissociativa e sítios.</li>
+            <li><strong>Etapa 2 (Casas 4–6 • CP Casa 4):</strong> Etapa limitante e expressões elementares (r<sub>AD</sub>, r<sub>S</sub>, r<sub>D</sub>).</li>
+            <li><strong>Etapa 3 (Casas 7–9 • CP Casa 7):</strong> Quase-equilíbrio (r/k ≈ 0) e isolamento de C<sub>i·S</sub>.</li>
+            <li><strong>Etapa 4 (Casas 10–12 • CP Casa 10):</strong> Balanço de sítios (C<sub>t</sub>) e isolamento de C<sub>v</sub>.</li>
+            <li><strong>Etapa 5 (Casas 13–15 • CP Casa 13):</strong> Lei global (−r'<sub>A</sub>), K<sub>p</sub>, expoente do denominador e regimes de pressão.</li>
+          </ul>
+        </div>
+
+        <div class="help-block">
+          <h4>🗳️ Voto Secreto, "Concluir" e Debate</h4>
+          <ul>
+            <li>Cada jogador escolhe <strong>A, B, C ou D</strong> em segredo e clica em <strong>Concluir</strong>.</li>
+            <li>Se todos concordarem, a carta é confirmada e vira em 3D.</li>
+            <li>Se houver <strong>divergência</strong>, abre-se o <strong>Painel de Debate</strong> com o <strong>Chat do Grupo</strong> (e argumento técnico do Engenheiro IA no modo Solo).</li>
+            <li>Após debater, o grupo escolhe explicitamente entre <em>Sua resposta</em>, <em>Resposta do Engenheiro / Colega</em> ou <em>Outra resposta (escolher A, B, C, D de novo)</em> e clica em <strong>Concluir</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="help-block">
+          <h4>🚀 Avanço e Recuo ao Checkpoint</h4>
+          <p>Acertando, o peão salta <strong>+1 casa</strong> (vencendo ao concluir a Casa 15). Errando, a carta explica por que a alternativa marcada falha e o peão recua até o <strong>último Checkpoint alcançado</strong> (Casas 1, 4, 7, 10 ou 13).</p>
+        </div>
+      </div>
+
+      <!-- TAB 3: ALBUM (30 VIKINGS CARDS) -->
+      <div id="dpanel-album" class="hidden">
+        <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;">
+          Todas as <strong>30 figurinhas</strong> organizadas nas 5 etapas. Clique em qualquer carta para girar em 3D e ver <em>"Por que esta é a correta?"</em>.
+        </p>
+        <div class="album-filter">
+          <button class="album-filter-btn active" type="button" onclick="filterAlbum(0, this)">Todas (30)</button>
+          <button class="album-filter-btn" type="button" onclick="filterAlbum(1, this)">Etapa 1</button>
+          <button class="album-filter-btn" type="button" onclick="filterAlbum(2, this)">Etapa 2</button>
+          <button class="album-filter-btn" type="button" onclick="filterAlbum(3, this)">Etapa 3</button>
+          <button class="album-filter-btn" type="button" onclick="filterAlbum(4, this)">Etapa 4</button>
+          <button class="album-filter-btn" type="button" onclick="filterAlbum(5, this)">Etapa 5</button>
+        </div>
+        <div id="album-grid" class="album-grid"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. DATA: STAGES, AVATARS (F/M + AI), AND COMPLETE 30-CARD DECK
+       ========================================================================= */
+    const STAGES = [
+      { id: 1, title: 'Etapa 1: Mecanismo, Adsorção e Sítios', short: 'Adsorção & Sítios', houses: [1, 2, 3], checkpoint: 1, color: '#ec4899' },
+      { id: 2, title: 'Etapa 2: Etapa Limitante e Taxas Elementares', short: 'Etapa Limitante', houses: [4, 5, 6], checkpoint: 4, color: '#8b5cf6' },
+      { id: 3, title: 'Etapa 3: Quase-Equilíbrio (r/k ≈ 0)', short: 'Quase-Equilíbrio', houses: [7, 8, 9], checkpoint: 7, color: '#06b6d4' },
+      { id: 4, title: 'Etapa 4: Balanço de Sítios (Ct) e Cv', short: 'Balanço de Sítios', houses: [10, 11, 12], checkpoint: 10, color: '#10b981' },
+      { id: 5, title: 'Etapa 5: Lei Global (−r\'A), Kp e Regimes', short: 'Lei Global −r\'A', houses: [13, 14, 15], checkpoint: 13, color: '#f59e0b' }
+    ];
+
+    const CHECKPOINTS = [1, 4, 7, 10, 13];
+
+    const AVATARS = {
+      F: [
+        { id: 'chief', role: 'Engenheira-Chefe', desc: 'Lidera a estratégia global', bg: '#fde68a', hair: '#4a2511', skin: '#f5cfa0', suit: '#e11d74', badge: 'helmet' },
+        { id: 'sites', role: 'Especialista em Sítios', desc: 'Domina S, S1 e S2', bg: '#a7f3d0', hair: '#1f2937', skin: '#8d5524', suit: '#059669', badge: 'lattice' },
+        { id: 'surface', role: 'Analista de Superfícies', desc: 'Mapeia adsorção e dessorção', bg: '#fbcfe8', hair: '#7c2d12', skin: '#fbdcc4', suit: '#db2777', badge: 'lens' },
+        { id: 'kinetic', role: 'Estrategista Cinética', desc: 'Identifica a etapa limitante', bg: '#ddd6fe', hair: '#3b0764', skin: '#c68642', suit: '#7c3aed', badge: 'graph' },
+        { id: 'eq', role: 'Guardiã do Equilíbrio', desc: 'Garante Kp e quase-equilíbrio', bg: '#bae6fd', hair: '#9a3412', skin: '#f1c27d', suit: '#0284c7', badge: 'scale' }
+      ],
+      M: [
+        { id: 'chief', role: 'Engenheiro-Chefe', desc: 'Lidera a estratégia global', bg: '#fde68a', hair: '#291709', skin: '#e0ac69', suit: '#e11d74', badge: 'helmet' },
+        { id: 'sites', role: 'Especialista em Sítios', desc: 'Domina S, S1 e S2', bg: '#a7f3d0', hair: '#111827', skin: '#8d5524', suit: '#059669', badge: 'lattice' },
+        { id: 'surface', role: 'Analista de Superfícies', desc: 'Mapeia adsorção e dessorção', bg: '#fbcfe8', hair: '#581c87', skin: '#fbdcc4', suit: '#db2777', badge: 'lens' },
+        { id: 'kinetic', role: 'Estrategista Cinético', desc: 'Identifica a etapa limitante', bg: '#ddd6fe', hair: '#1e1b4b', skin: '#c68642', suit: '#7c3aed', badge: 'graph' },
+        { id: 'eq', role: 'Guardião do Equilíbrio', desc: 'Garante Kp e quase-equilíbrio', bg: '#bae6fd', hair: '#78350f', skin: '#f1c27d', suit: '#0284c7', badge: 'scale' }
+      ]
+    };
+
+    function getAvatarSvg(gender, avatarId, isAi = false) {
+      if (isAi) {
+        return `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="38" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+          <rect x="20" y="22" width="40" height="32" rx="12" fill="#4c1d95"/>
+          <rect x="25" y="28" width="30" height="14" rx="7" fill="#a78bfa"/>
+          <circle cx="33" cy="35" r="3.5" fill="#ffffff"/>
+          <circle cx="47" cy="35" r="3.5" fill="#ffffff"/>
+          <path d="M33 47 Q40 52 47 47" stroke="#34d399" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <line x1="40" y1="12" x2="40" y2="22" stroke="#7c3aed" stroke-width="3"/>
+          <circle cx="40" cy="11" r="4" fill="#34d399"/>
+          <path d="M20 70 C20 57 60 57 60 70" fill="#7c3aed"/>
+        </svg>`;
+      }
+      const list = AVATARS[gender] || AVATARS.F;
+      const av = list.find(a => a.id === avatarId) || list[0];
+      const isFemale = gender === 'F';
+      const hairBack = isFemale
+        ? `<path d="M19 38 C17 56 21 63 26 64 L54 64 C59 63 63 56 61 38 C61 20 20 20 19 38 Z" fill="${av.hair}"/>`
+        : `<path d="M22 33 C22 18 58 18 58 33 C55 24 25 24 22 33 Z" fill="${av.hair}"/>`;
+      const hairFront = isFemale
+        ? `<path d="M23 32 C27 21 53 21 57 32 C50 26 30 26 23 32 Z" fill="${av.hair}"/>`
+        : `<path d="M23 30 C28 21 52 21 57 29 C50 25 32 24 23 30 Z" fill="${av.hair}"/>`;
+      const eyelashes = isFemale
+        ? `<line x1="30" y1="35" x2="28" y2="33" stroke="#1f2937" stroke-width="1.4" stroke-linecap="round"/>
+           <line x1="50" y1="35" x2="52" y2="33" stroke="#1f2937" stroke-width="1.4" stroke-linecap="round"/>`
+        : '';
+      const goggles = av.badge === 'helmet'
+        ? `<rect x="24" y="21" width="32" height="8" rx="4" fill="#f59e0b"/>
+           <rect x="27" y="23" width="11" height="5" rx="2" fill="#e0f2fe"/>
+           <rect x="42" y="23" width="11" height="5" rx="2" fill="#e0f2fe"/>`
+        : av.badge === 'kinetic'
+        ? `<rect x="27" y="33" width="11" height="7" rx="2" fill="none" stroke="#1e1b4b" stroke-width="1.8"/>
+           <rect x="42" y="33" width="11" height="7" rx="2" fill="none" stroke="#1e1b4b" stroke-width="1.8"/>
+           <line x1="38" y1="36" x2="42" y2="36" stroke="#1e1b4b" stroke-width="1.8"/>`
+        : '';
+      const emblem = av.badge === 'lattice'
+        ? `<circle cx="40" cy="64" r="3" fill="#ffffff"/><circle cx="34" cy="67" r="2" fill="#ffffff"/><circle cx="46" cy="67" r="2" fill="#ffffff"/>`
+        : av.badge === 'lens'
+        ? `<circle cx="40" cy="64" r="4" fill="none" stroke="#ffffff" stroke-width="2"/><line x1="43" y1="67" x2="47" y2="71" stroke="#ffffff" stroke-width="2"/>`
+        : av.badge === 'scale'
+        ? `<path d="M33 66 L47 66 M40 61 L40 70" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>`
+        : `<path d="M35 66 L40 61 L45 66" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>`;
+
+      return `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="38" fill="${av.bg}" stroke="${av.suit}" stroke-width="3"/>
+        ${hairBack}
+        <path d="M18 74 C20 55 60 55 62 74 Z" fill="${av.suit}"/>
+        <path d="M33 56 L40 63 L47 56" fill="#ffffff" opacity="0.9"/>
+        <circle cx="40" cy="37" r="16" fill="${av.skin}"/>
+        ${hairFront}
+        <circle cx="33.5" cy="37" r="2.3" fill="#1f2937"/>
+        <circle cx="46.5" cy="37" r="2.3" fill="#1f2937"/>
+        ${eyelashes}
+        ${goggles}
+        <path d="M34 45 Q40 50 46 45" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
+        ${emblem}
+      </svg>`;
+    }
+
+    /* ALL 30 CARDS — 6 PER STAGE */
+    const DECK = [
+      // === ETAPA 1 (Casas 1-3) ===
+      {
+        id: 1, stage: 1,
+        q: 'O gás A(g) encosta num sítio vazio S e fica inteiro na superfície, sem quebrar. Como escreve isso?',
+        options: {
+          A: 'A(g) + 2S ⇄ 2A·S',
+          B: 'A(g) + S ⇄ A·S + S',
+          C: 'A(g) + S ⇄ A·S',
+          D: '2A(g) + S ⇄ A<sub>2</sub>·S'
+        },
+        correct: 'C',
+        explainCorrect: 'Na adsorção molecular (não dissociativa), 1 molécula de A(g) ocupa exatamente 1 sítio ativo vazio S, formando o complexo superficial A·S.',
+        wrongReasons: {
+          A: 'Representaria dissociação em dois fragmentos iguais (2A·S), mas o enunciado diz que A fica inteiro sem quebrar.',
+          B: 'Cria um sítio S extra do nada no lado direito, violando o balanço de sítios.',
+          D: 'Implica dimerização de duas moléculas de A em um único sítio, o que não foi descrito.'
+        },
+        aiArgument: 'Como A(g) permanece inteiro sem se partir, cada molécula ocupa apenas um sítio S: A(g) + S ⇄ A·S (alternativa C).'
+      },
+      {
+        id: 2, stage: 1,
+        q: 'A molécula B<sub>2</sub>(g) se parte ao meio ao adsorver no catalisador, fixando dois átomos B. Como fica a etapa?',
+        options: {
+          A: 'B<sub>2</sub>(g) + S ⇄ B<sub>2</sub>·S',
+          B: 'B<sub>2</sub>(g) + 2S ⇄ 2B·S',
+          C: 'B<sub>2</sub>(g) + S ⇄ B·S + B(g)',
+          D: '2B<sub>2</sub>(g) + 2S ⇄ 4B·S'
+        },
+        correct: 'B',
+        explainCorrect: 'Na adsorção dissociativa de uma molécula diatômica B<sub>2</sub>, a ligação se rompe e cada átomo B precisa de seu próprio sítio S, consumindo 2S e gerando 2B·S.',
+        wrongReasons: {
+          A: 'Descreve adsorção molecular sem quebra da ligação B–B.',
+          C: 'Deixa um átomo B livre na fase gasosa em vez de adsorver os dois átomos na superfície.',
+          D: 'Multiplica a estequiometria elementar por 2 sem necessidade; a etapa elementar refere-se a 1 molécula B<sub>2</sub>(g) e 2S.'
+        },
+        aiArgument: 'Na adsorção dissociativa de B<sub>2</sub>, os dois átomos B ocupam dois sítios distintos: B<sub>2</sub>(g) + 2S ⇄ 2B·S (alternativa B).'
+      },
+      {
+        id: 3, stage: 1,
+        q: 'O reagente A só adsorve em sítios S<sub>1</sub> e B só adsorve em sítios S<sub>2</sub>. Como isso afeta o modelo?',
+        options: {
+          A: 'A e B competem pelo mesmo total de sítios C<sub>t</sub>',
+          B: 'Apenas A entra na lei de velocidade',
+          C: 'Não existe dessorção nesse sistema',
+          D: 'Existem dois balanços independentes (C<sub>t1</sub> com C<sub>v1</sub>, e C<sub>t2</sub> com C<sub>v2</sub>)'
+        },
+        correct: 'D',
+        explainCorrect: 'Quando há dois tipos distintos de sítios sem competição entre A e B, cada família de sítios conserva sua própria concentração total: C<sub>t1</sub> e C<sub>t2</sub>, gerando dois fatores no denominador.',
+        wrongReasons: {
+          A: 'Competição pelo mesmo C<sub>t</sub> só ocorre no modelo de sítio único (S).',
+          B: 'Se B adsorve em S<sub>2</sub> e participa da reação, P<sub>B</sub> e K<sub>B</sub> entram normalmente na lei.',
+          C: 'O produto ainda precisa dessorver do catalisador para fechar o ciclo catalítico.'
+        },
+        aiArgument: 'Sítios distintos (S<sub>1</sub> e S<sub>2</sub>) não competem entre si! Portanto, montamos dois balanços independentes: C<sub>t1</sub> e C<sub>t2</sub> (alternativa D).'
+      },
+      {
+        id: 4, stage: 1,
+        q: 'Na etapa de reação, A·S reage direto com B(g) da fase gasosa para gerar R·S. Que mecanismo é esse?',
+        options: {
+          A: 'Eley-Rideal',
+          B: 'Langmuir-Hinshelwood de sítio duplo',
+          C: 'Dessorção reativa',
+          D: 'Catálise homogênea'
+        },
+        correct: 'A',
+        explainCorrect: 'O mecanismo de Eley-Rideal caracteriza-se pela reação direta entre uma espécie adsorvida (A·S) e uma espécie da fase gasosa (B(g)), sem adsorção prévia de B.',
+        wrongReasons: {
+          B: 'Em Langmuir-Hinshelwood (LHHW), ambos os reagentes precisam estar adsorvidos (A·S + B·S) antes de reagir.',
+          C: 'Aqui o produto ainda permanece adsorvido como R·S; não é dessorção direta nem define essa classe de mecanismo.',
+          D: 'Há um sólido catalítico com sítios S, logo trata-se de catálise heterogênea.'
+        },
+        aiArgument: 'Reação entre uma espécie adsorvida (A·S) e uma molécula direto da fase gasosa B(g) é a definição clássica do mecanismo Eley-Rideal (alternativa A).'
+      },
+      {
+        id: 5, stage: 1,
+        q: 'A molécula adsorvida A·S precisa interagir com um sítio vazio vizinho S para reagir e formar R·S + S. Quantos sítios participam dessa etapa?',
+        options: {
+          A: '1 sítio',
+          B: '3 sítios',
+          C: '2 sítios',
+          D: 'Nenhum sítio'
+        },
+        correct: 'C',
+        explainCorrect: 'Nos dois lados da equação A·S + S ⇄ R·S + S temos 1 sítio ocupado + 1 sítio vazio = 2 sítios envolvidos na etapa elementar (resultando em C<sub>v</sub><sup>2</sup> na lei final).',
+        wrongReasons: {
+          A: 'Ignora o sítio vazio vizinho S que participa como cofator necessário na superfície.',
+          B: 'Só há duas entidades contendo S em cada lado da seta.',
+          D: 'A reação ocorre inteiramente sobre sítios do catalisador.'
+        },
+        aiArgument: 'Conte os símbolos S na etapa: temos A·S (1 sítio) + S (1 sítio vazio) = 2 sítios no total (alternativa C).'
+      },
+      {
+        id: 6, stage: 1,
+        q: 'Dado o mecanismo: (1) A(g) + S ⇄ A·S; (2) A·S + B(g) ⇄ R·S; (3) R·S ⇄ R(g) + S. Um colega disse que B precisa adsorver antes de reagir. Ele acertou?',
+        options: {
+          A: 'Sim, toda reação catalítica exige adsorção de todos os reagentes',
+          B: 'Não, pois B(g) reage direto da fase gasosa na etapa 2 (Eley-Rideal)',
+          C: 'Sim, B adsorve junto com R na etapa 3',
+          D: 'Não, porque A também não adsorve'
+        },
+        correct: 'B',
+        explainCorrect: 'Na etapa (2), B aparece como B(g) reagindo diretamente com A·S. Esse é o mecanismo Eley-Rideal, no qual B não possui etapa de adsorção.',
+        wrongReasons: {
+          A: 'Isso vale para Langmuir-Hinshelwood, mas não para Eley-Rideal.',
+          C: 'A etapa 3 é apenas a dessorção do produto R·S para R(g) + S.',
+          D: 'A etapa 1 mostra claramente que A(g) adsorve em S formando A·S.'
+        },
+        aiArgument: 'Observe a etapa 2: está escrito B(g), e não B·S! Isso significa que B reage direto da fase gasosa (Eley-Rideal), logo o colega errou (alternativa B).'
+      },
+
+      // === ETAPA 2 (Casas 4-6) ===
+      {
+        id: 7, stage: 2,
+        q: 'Se a reação na superfície é a etapa limitante, como sua constante cinética (k<sub>S</sub>) se compara às das etapas de adsorção (k<sub>AD</sub>) e dessorção (k<sub>D</sub>)?',
+        options: {
+          A: 'k<sub>S</sub> ≫ k<sub>AD</sub> e k<sub>S</sub> ≫ k<sub>D</sub>',
+          B: 'k<sub>S</sub> = 0 sempre',
+          C: 'Todas as constantes são idênticas',
+          D: 'k<sub>S</sub> ≪ k<sub>AD</sub> e k<sub>S</sub> ≪ k<sub>D</sub> (é a etapa mais lenta e dita a velocidade global)'
+        },
+        correct: 'D',
+        explainCorrect: 'A etapa limitante é o gargalo do mecanismo: sua constante cinética é muito menor que a das demais etapas (k<sub>S</sub> ≪ k<sub>AD</sub>, k<sub>D</sub>), fazendo com que −r\'<sub>A</sub> = r<sub>S</sub>.',
+        wrongReasons: {
+          A: 'Se k<sub>S</sub> fosse muito maior, a reação superficial seria rápida e não limitante.',
+          B: 'Se k<sub>S</sub> = 0, a reação estaria parada (taxa nula sempre).',
+          C: 'Se fossem idênticas, não haveria uma única etapa limitante nem valeria o quase-equilíbrio nas demais.'
+        },
+        aiArgument: 'A etapa limitante é o gargalo lento do processo, então sua constante k<sub>S</sub> deve ser muito menor que k<sub>AD</sub> e k<sub>D</sub> (alternativa D).'
+      },
+      {
+        id: 8, stage: 2,
+        q: 'Para A(g) + S ⇄ A·S com constante direta k<sub>A</sub> e de equilíbrio K<sub>A</sub> = k<sub>A</sub>/k<sub>−A</sub>, como escrevemos r<sub>AD</sub>?',
+        options: {
+          A: 'r<sub>AD</sub> = k<sub>A</sub> [P<sub>A</sub>·C<sub>v</sub> − C<sub>A·S</sub>/K<sub>A</sub>]',
+          B: 'r<sub>AD</sub> = k<sub>A</sub> [P<sub>A</sub>·C<sub>A·S</sub> − C<sub>v</sub>/K<sub>A</sub>]',
+          C: 'r<sub>AD</sub> = K<sub>A</sub> [P<sub>A</sub>·C<sub>v</sub> − C<sub>A·S</sub>/k<sub>A</sub>]',
+          D: 'r<sub>AD</sub> = k<sub>A</sub> [P<sub>A</sub>/C<sub>v</sub> − K<sub>A</sub>·C<sub>A·S</sub>]'
+        },
+        correct: 'A',
+        explainCorrect: 'A taxa direta é k<sub>A</sub>·P<sub>A</sub>·C<sub>v</sub> e a inversa é k<sub>−A</sub>·C<sub>A·S</sub> = (k<sub>A</sub>/K<sub>A</sub>)·C<sub>A·S</sub>. Colocando k<sub>A</sub> em evidência, obtemos k<sub>A</sub> [P<sub>A</sub>·C<sub>v</sub> − C<sub>A·S</sub>/K<sub>A</sub>].',
+        wrongReasons: {
+          B: 'Troca C<sub>v</sub> por C<sub>A·S</sub> nos termos direto e inverso.',
+          C: 'Coloca K<sub>A</sub> (constante termodinâmica) fora do colchete no lugar da constante cinética k<sub>A</sub>.',
+          D: 'Divide por C<sub>v</sub> em vez de multiplicar pela concentração de sítios vazios.'
+        },
+        aiArgument: 'Taxa direta = k<sub>A</sub>·P<sub>A</sub>·C<sub>v</sub>, menos taxa inversa = (k<sub>A</sub>/K<sub>A</sub>)·C<sub>A·S</sub>. Fatorando k<sub>A</sub>, chegamos à alternativa A.'
+      },
+      {
+        id: 9, stage: 2,
+        q: 'Para B<sub>2</sub>(g) + 2S ⇄ 2B·S, como fica a expressão elementar de r<sub>AD,B</sub>?',
+        options: {
+          A: 'r<sub>AD,B</sub> = k<sub>A,B</sub> [P<sub>B2</sub>·C<sub>v</sub> − C<sub>B·S</sub> / K<sub>B</sub>]',
+          B: 'r<sub>AD,B</sub> = k<sub>A,B</sub> [P<sub>B2</sub><sup>2</sup>·C<sub>v</sub> − 2C<sub>B·S</sub> / K<sub>B</sub>]',
+          C: 'r<sub>AD,B</sub> = k<sub>A,B</sub> [P<sub>B2</sub>·C<sub>v</sub><sup>2</sup> − C<sub>B·S</sub><sup>2</sup> / K<sub>B</sub>]',
+          D: 'r<sub>AD,B</sub> = k<sub>A,B</sub> [P<sub>B2</sub>·C<sub>v</sub><sup>2</sup> − 2C<sub>B·S</sub> / K<sub>B</sub>]'
+        },
+        correct: 'C',
+        explainCorrect: 'Em etapa elementar, os coeficientes estequiométricos viram expoentes! Como há 2S no reagente e 2B·S no produto, aparecem C<sub>v</sub><sup>2</sup> e C<sub>B·S</sub><sup>2</sup>.',
+        wrongReasons: {
+          A: 'Esqueceu de elevar C<sub>v</sub> e C<sub>B·S</sub> ao quadrado pela estequiometria 2.',
+          B: 'Elevou P<sub>B2</sub> ao quadrado (mas só há 1 molécula B<sub>2</sub>) e usou fator 2 em vez de expoente.',
+          D: 'Multiplicou C<sub>B·S</sub> por 2 em vez de elevá-lo ao quadrado.'
+        },
+        aiArgument: 'Lembre-se da lei de ação das massas em etapas elementares: 2S vira C<sub>v</sub><sup>2</sup> e 2B·S vira C<sub>B·S</sub><sup>2</sup> (alternativa C).'
+      },
+      {
+        id: 10, stage: 2,
+        q: 'Para a etapa superficial A·S<sub>1</sub> + B·S<sub>2</sub> ⇄ R·S<sub>1</sub> + S<sub>2</sub>, qual é a taxa r<sub>S</sub>?',
+        options: {
+          A: 'r<sub>S</sub> = k<sub>S</sub> [C<sub>A·S1</sub>·C<sub>B·S2</sub> − C<sub>R·S1</sub>·C<sub>v1</sub> / K<sub>S</sub>]',
+          B: 'r<sub>S</sub> = k<sub>S</sub> [C<sub>A·S1</sub>·C<sub>B·S2</sub> − C<sub>R·S1</sub>·C<sub>v2</sub> / K<sub>S</sub>]',
+          C: 'r<sub>S</sub> = k<sub>S</sub> [C<sub>A·S1</sub>·P<sub>B</sub> − C<sub>R·S1</sub>·C<sub>v2</sub> / K<sub>S</sub>]',
+          D: 'r<sub>S</sub> = k<sub>S</sub> [C<sub>A·S1</sub>·C<sub>B·S2</sub> − P<sub>R</sub>·C<sub>v2</sub> / K<sub>S</sub>]'
+        },
+        correct: 'B',
+        explainCorrect: 'Nos reagentes temos A·S<sub>1</sub> e B·S<sub>2</sub>; nos produtos temos R·S<sub>1</sub> e o sítio vazio S<sub>2</sub> (C<sub>v2</sub>). Assim, a taxa inversa usa C<sub>R·S1</sub>·C<sub>v2</sub> / K<sub>S</sub>.',
+        wrongReasons: {
+          A: 'Coloca C<sub>v1</sub> no termo inverso, mas o sítio liberado na equação é S<sub>2</sub> (C<sub>v2</sub>).',
+          C: 'Usa P<sub>B</sub> direto, ignorando que B está adsorvido como B·S<sub>2</sub>.',
+          D: 'Usa P<sub>R</sub> da fase gasosa em vez da espécie adsorvida R·S<sub>1</sub>.'
+        },
+        aiArgument: 'Repare no produto da etapa: formou-se R·S<sub>1</sub> + S<sub>2</sub>! Então o termo reverso deve conter C<sub>R·S1</sub>·C<sub>v2</sub> / K<sub>S</sub> (alternativa B).'
+      },
+      {
+        id: 11, stage: 2,
+        q: 'Para R·S ⇄ R(g) + S, sabendo que K<sub>R</sub> é a constante de equilíbrio de adsorção de R, qual é a expressão de r<sub>D</sub>?',
+        options: {
+          A: 'r<sub>D</sub> = k<sub>D</sub> [C<sub>R·S</sub> − P<sub>R</sub>·C<sub>v</sub> / K<sub>R</sub>]',
+          B: 'r<sub>D</sub> = k<sub>D</sub> [P<sub>R</sub>·C<sub>v</sub> − K<sub>R</sub>·C<sub>R·S</sub>]',
+          C: 'r<sub>D</sub> = k<sub>D</sub> [C<sub>R·S</sub> + K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub>]',
+          D: 'r<sub>D</sub> = k<sub>D</sub> [C<sub>R·S</sub> − K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub>]'
+        },
+        correct: 'D',
+        explainCorrect: 'A constante K<sub>R</sub> é definida no sentido de adsorção (R(g) + S ⇄ R·S), logo a constante de equilíbrio da dessorção é K<sub>D</sub> = 1/K<sub>R</sub>. Dividir por K<sub>D</sub> equivale a multiplicar por K<sub>R</sub>!',
+        wrongReasons: {
+          A: 'Erro clássico: confundiu K<sub>R</sub> (adsorção) com K<sub>D</sub> (dessorção = 1/K<sub>R</sub>), dividindo por K<sub>R</sub>.',
+          B: 'Inverteu o sentido da taxa (escreveu adsorção menos dessorção e errou o fator K<sub>R</sub>).',
+          C: 'Somou a taxa inversa em vez de subtrair.'
+        },
+        aiArgument: 'Atenção à convenção de Fogler/Reatores II: K<sub>R</sub> é de adsorção, então K<sub>dessorção</sub> = 1/K<sub>R</sub>. Por isso K<sub>R</sub> multiplica P<sub>R</sub>·C<sub>v</sub> (alternativa D).'
+      },
+      {
+        id: 12, stage: 2,
+        q: 'Na etapa Eley-Rideal A·S + B(g) ⇄ R·S, um aluno escreveu r<sub>S</sub> = k<sub>S</sub> [C<sub>A·S</sub>·C<sub>B·S</sub> − C<sub>R·S</sub>/K<sub>S</sub>]. Onde está o erro?',
+        options: {
+          A: 'Faltou multiplicar o primeiro termo por C<sub>v</sub>',
+          B: 'B está na fase gasosa, então entra P<sub>B</sub> no lugar de C<sub>B·S</sub>',
+          C: 'Faltou dividir C<sub>A·S</sub> por K<sub>A</sub> dentro de r<sub>S</sub>',
+          D: 'Não há erro'
+        },
+        correct: 'B',
+        explainCorrect: 'Como B(g) vem direto da fase gasosa na etapa Eley-Rideal, sua força motriz na taxa elementar é a pressão parcial P<sub>B</sub>, não uma concentração superficial C<sub>B·S</sub>.',
+        wrongReasons: {
+          A: 'Não há sítio vazio S como reagente na equação A·S + B(g) ⇄ R·S.',
+          C: 'Na expressão elementar de r<sub>S</sub>, usam-se as concentrações superficiais diretamente, antes da substituição pelo quase-equilíbrio.',
+          D: 'Há erro sim, pois C<sub>B·S</sub> não existe nesse mecanismo.'
+        },
+        aiArgument: 'Se o mecanismo é Eley-Rideal, B não adsorve! Logo não existe C<sub>B·S</sub> — devemos usar P<sub>B</sub> no primeiro termo (alternativa B).'
+      },
+
+      // === ETAPA 3 (Casas 7-9) ===
+      {
+        id: 13, stage: 3,
+        q: 'Como as constantes cinéticas das etapas rápidas são muito grandes (k<sub>AD</sub>, k<sub>D</sub> ≫ k<sub>S</sub>), o que acontece com a razão r<sub>rápida</sub> / k<sub>rápida</sub>?',
+        options: {
+          A: 'Tende a infinito',
+          B: 'Faz com que C<sub>i·S</sub> = 0 na superfície',
+          C: 'Tende a zero, permitindo isolar cada concentração superficial C<sub>i·S</sub> em função de C<sub>v</sub> e P<sub>i</sub>',
+          D: 'Elimina a etapa limitante da conta'
+        },
+        correct: 'C',
+        explainCorrect: 'Pela hipótese de quase-equilíbrio, a taxa líquida r<sub>rápida</sub> é finita (igual à da etapa limitante), mas k<sub>rápida</sub> é enorme; logo r<sub>rápida</sub>/k<sub>rápida</sub> ≈ 0, permitindo isolar C<sub>i·S</sub>.',
+        wrongReasons: {
+          A: 'Como k está no denominador e é muito grande, a razão tende a zero, não a infinito.',
+          B: 'Não zera a concentração superficial; iguala a taxa direta à inversa.',
+          D: 'A etapa limitante permanece sendo a expressão principal de velocidade global.'
+        },
+        aiArgument: 'Dividir uma taxa finita por um k enorme faz r/k ≈ 0. Essa é a chave do quase-equilíbrio para isolar cada C<sub>i·S</sub> (alternativa C).'
+      },
+      {
+        id: 14, stage: 3,
+        q: 'Partindo de r<sub>AD</sub> = k<sub>A</sub> [P<sub>A</sub>·C<sub>v</sub> − C<sub>A·S</sub>/K<sub>A</sub>] com r<sub>AD</sub>/k<sub>A</sub> ≈ 0, como fica C<sub>A·S</sub>?',
+        options: {
+          A: 'C<sub>A·S</sub> = K<sub>A</sub>·P<sub>A</sub>·C<sub>v</sub>',
+          B: 'C<sub>A·S</sub> = (K<sub>A</sub>·P<sub>A</sub>)<sup>1/2</sup>·C<sub>v</sub>',
+          C: 'C<sub>A·S</sub> = P<sub>A</sub> / (K<sub>A</sub>·C<sub>v</sub>)',
+          D: 'C<sub>A·S</sub> = K<sub>A</sub> / (P<sub>A</sub>·C<sub>v</sub>)'
+        },
+        correct: 'A',
+        explainCorrect: 'Igualando P<sub>A</sub>·C<sub>v</sub> − C<sub>A·S</sub>/K<sub>A</sub> = 0 e isolando C<sub>A·S</sub>, obtemos diretamente a isoterma linear em C<sub>v</sub>: C<sub>A·S</sub> = K<sub>A</sub>·P<sub>A</sub>·C<sub>v</sub>.',
+        wrongReasons: {
+          B: 'Expoente 1/2 só aparece quando a adsorção é dissociativa em 2 sítios.',
+          C: 'Inverteu algebricamente K<sub>A</sub> e C<sub>v</sub> ao isolar.',
+          D: 'Colocou P<sub>A</sub>·C<sub>v</sub> no denominador por erro algébrico.'
+        },
+        aiArgument: 'De P<sub>A</sub>·C<sub>v</sub> = C<sub>A·S</sub>/K<sub>A</sub>, basta multiplicar ambos os lados por K<sub>A</sub> para obter C<sub>A·S</sub> = K<sub>A</sub>·P<sub>A</sub>·C<sub>v</sub> (alternativa A).'
+      },
+      {
+        id: 15, stage: 3,
+        q: 'Partindo de P<sub>B2</sub>·C<sub>v</sub><sup>2</sup> − C<sub>B·S</sub><sup>2</sup> / K<sub>B</sub> ≈ 0, qual é a expressão isolada de C<sub>B·S</sub>?',
+        options: {
+          A: 'C<sub>B·S</sub> = K<sub>B</sub>·P<sub>B2</sub>·C<sub>v</sub>',
+          B: 'C<sub>B·S</sub> = (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub><sup>1/2</sup>',
+          C: 'C<sub>B·S</sub> = K<sub>B</sub>·P<sub>B2</sub>·C<sub>v</sub><sup>2</sup>',
+          D: 'C<sub>B·S</sub> = (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub>'
+        },
+        correct: 'D',
+        explainCorrect: 'Temos C<sub>B·S</sub><sup>2</sup> = K<sub>B</sub>·P<sub>B2</sub>·C<sub>v</sub><sup>2</sup>. Extraindo a raiz quadrada dos dois lados, C<sub>v</sub><sup>2</sup> sai da raiz como C<sub>v</sub>, restando (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub>.',
+        wrongReasons: {
+          A: 'Esqueceu de tirar a raiz quadrada de K<sub>B</sub>·P<sub>B2</sub>.',
+          B: 'Tirou a raiz quadrada de C<sub>v</sub> duas vezes (C<sub>v</sub><sup>2</sup> vira C<sub>v</sub>, não C<sub>v</sub><sup>1/2</sup>).',
+          C: 'Isolou C<sub>B·S</sub><sup>2</sup> sem aplicar a raiz quadrada.'
+        },
+        aiArgument: 'Ao tirar a raiz quadrada de K<sub>B</sub>·P<sub>B2</sub>·C<sub>v</sub><sup>2</sup>, o C<sub>v</sub><sup>2</sup> vira C<sub>v</sub> de expoente 1! Por isso fica (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub> (alternativa D).'
+      },
+      {
+        id: 16, stage: 3,
+        q: 'Se a dessorção R·S ⇄ R(g) + S é rápida (r<sub>D</sub>/k<sub>D</sub> ≈ 0), como escrevemos C<sub>R·S</sub>?',
+        options: {
+          A: 'C<sub>R·S</sub> = P<sub>R</sub> / (K<sub>R</sub>·C<sub>v</sub>)',
+          B: 'C<sub>R·S</sub> = K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub>',
+          C: 'C<sub>R·S</sub> = (K<sub>R</sub>·P<sub>R</sub>)<sup>1/2</sup>·C<sub>v</sub>',
+          D: 'C<sub>R·S</sub> = K<sub>R</sub>·P<sub>R</sub> / C<sub>v</sub>'
+        },
+        correct: 'B',
+        explainCorrect: 'De r<sub>D</sub>/k<sub>D</sub> = C<sub>R·S</sub> − K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub> ≈ 0, isolamos imediatamente C<sub>R·S</sub> = K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub>.',
+        wrongReasons: {
+          A: 'Usou 1/K<sub>R</sub> e dividiu por C<sub>v</sub> incorretamente.',
+          C: 'Não há dissociação de R para surgir expoente 1/2.',
+          D: 'Dividiu por C<sub>v</sub> em vez de multiplicar.'
+        },
+        aiArgument: 'Partindo de C<sub>R·S</sub> − K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub> ≈ 0, passamos o segundo termo para o outro lado: C<sub>R·S</sub> = K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub> (alternativa B).'
+      },
+      {
+        id: 17, stage: 3,
+        q: 'Na reação superficial rápida I·S + B·S ⇄ R(g) + 2S, queremos eliminar o intermediário I·S. Sabendo que C<sub>B·S</sub> = (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub>, como fica C<sub>I·S</sub>?',
+        options: {
+          A: 'C<sub>I·S</sub> = K<sub>S</sub>·P<sub>R</sub>·(K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub>',
+          B: 'C<sub>I·S</sub> = P<sub>R</sub>·C<sub>v</sub><sup>2</sup> / K<sub>S</sub>',
+          C: 'C<sub>I·S</sub> = P<sub>R</sub>·C<sub>v</sub> / [K<sub>S</sub>·(K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>]',
+          D: 'C<sub>I·S</sub> = K<sub>I</sub>·P<sub>I</sub>·C<sub>v</sub>'
+        },
+        correct: 'C',
+        explainCorrect: 'Pelo quase-equilíbrio: C<sub>I·S</sub>·C<sub>B·S</sub> = P<sub>R</sub>·C<sub>v</sub><sup>2</sup> / K<sub>S</sub>. Substituindo C<sub>B·S</sub> = (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub>, um C<sub>v</sub> cancela e obtemos P<sub>R</sub>·C<sub>v</sub> / [K<sub>S</sub>·(K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>].',
+        wrongReasons: {
+          A: 'Inverteu o quociente do equilíbrio e não simplificou C<sub>v</sub>.',
+          B: 'Esqueceu de substituir e dividir por C<sub>B·S</sub>.',
+          D: 'I é um intermediário de superfície que não existe na fase gasosa (não há P<sub>I</sub> mensurável).'
+        },
+        aiArgument: 'Em C<sub>I·S</sub> = P<sub>R</sub>·C<sub>v</sub><sup>2</sup> / (K<sub>S</sub>·C<sub>B·S</sub>), ao colocar C<sub>B·S</sub> = (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub>, cancelamos um C<sub>v</sub> e sobra apenas C<sub>v</sub> no numerador (alternativa C).'
+      },
+      {
+        id: 18, stage: 3,
+        q: 'Se a adsorção de A for a etapa limitante (e A·S + B(g) ⇄ R·S e dessorção de R forem rápidas), podemos escrever C<sub>A·S</sub> = K<sub>A</sub>·P<sub>A</sub>·C<sub>v</sub>?',
+        options: {
+          A: 'Sim, C<sub>A·S</sub> = K<sub>A</sub>·P<sub>A</sub>·C<sub>v</sub> vale em qualquer hipótese',
+          B: 'Não, fazemos C<sub>A·S</sub> = 0',
+          C: 'Sim, basta multiplicar por K<sub>p</sub>',
+          D: 'Não, porque a adsorção de A não está em equilíbrio; isolamos C<sub>A·S</sub> a partir da reação superficial rápida'
+        },
+        correct: 'D',
+        explainCorrect: 'A relação r/k ≈ 0 só pode ser aplicada às etapas RÁPIDAS. Se a adsorção de A é limitante, ela está fora do equilíbrio; isolamos C<sub>A·S</sub> pela etapa rápida de reação superficial (C<sub>A·S</sub> = C<sub>R·S</sub>/(K<sub>S</sub>·P<sub>B</sub>)).',
+        wrongReasons: {
+          A: 'Só vale quando a etapa de adsorção de A é rápida (quase-equilíbrio).',
+          B: 'C<sub>A·S</sub> não é nulo; ele continua presente na superfície e entra no balanço de sítios.',
+          C: 'Multiplicar por K<sub>p</sub> não corrige o uso indevido da equação de uma etapa lenta.'
+        },
+        aiArgument: 'Regra de ouro: nunca use r/k ≈ 0 na etapa limitante! Se a adsorção de A é lenta, isolamos C<sub>A·S</sub> usando a etapa rápida seguinte (alternativa D).'
+      },
+
+      // === ETAPA 4 (Casas 10-12) ===
+      {
+        id: 19, stage: 4,
+        q: 'Num catalisador com um único tipo de sítio S, onde apenas A e R adsorvem, qual é o balanço total C<sub>t</sub>?',
+        options: {
+          A: 'C<sub>t</sub> = C<sub>v</sub> − C<sub>A·S</sub> − C<sub>R·S</sub>',
+          B: 'C<sub>t</sub> = C<sub>v</sub> + C<sub>A·S</sub> + C<sub>R·S</sub>',
+          C: 'C<sub>t</sub> = C<sub>A·S</sub>·C<sub>R·S</sub> / C<sub>v</sub>',
+          D: 'C<sub>t</sub> = P<sub>A</sub> + P<sub>R</sub> + C<sub>v</sub>'
+        },
+        correct: 'B',
+        explainCorrect: 'O número total de sítios ativos por massa de catalisador (C<sub>t</sub>) é a soma dos sítios vazios (C<sub>v</sub>) mais todos os sítios ocupados pelas espécies adsorvidas (C<sub>A·S</sub> + C<sub>R·S</sub>).',
+        wrongReasons: {
+          A: 'Subtrair sítios ocupados diminuiria o total; sítios totais são a soma das frações.',
+          C: 'Não faz sentido dimensional nem físico multiplicar concentrações superficiais.',
+          D: 'Soma pressões gasosas com concentração superficial (unidades incompatíveis).'
+        },
+        aiArgument: 'Conservação dos sítios ativos: total de sítios C<sub>t</sub> = sítios vazios C<sub>v</sub> + todos os sítios ocupados (alternativa B).'
+      },
+      {
+        id: 20, stage: 4,
+        q: 'Substituindo C<sub>A·S</sub> = K<sub>A</sub>·P<sub>A</sub>·C<sub>v</sub> e C<sub>R·S</sub> = K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub> em C<sub>t</sub> = C<sub>v</sub> + C<sub>A·S</sub> + C<sub>R·S</sub>, qual é a expressão de C<sub>v</sub>?',
+        options: {
+          A: 'C<sub>v</sub> = C<sub>t</sub>·(1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>)',
+          B: 'C<sub>v</sub> = (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>) / C<sub>t</sub>',
+          C: 'C<sub>v</sub> = C<sub>t</sub> / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>)',
+          D: 'C<sub>v</sub> = C<sub>t</sub> − K<sub>A</sub>·P<sub>A</sub> − K<sub>R</sub>·P<sub>R</sub>'
+        },
+        correct: 'C',
+        explainCorrect: 'Colocando C<sub>v</sub> em evidência: C<sub>t</sub> = C<sub>v</sub>·(1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>). Passando os parênteses dividindo, isolamos C<sub>v</sub> = C<sub>t</sub> / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>).',
+        wrongReasons: {
+          A: 'Multiplicou C<sub>t</sub> pelo fator em vez de dividir; daria C<sub>v</sub> maior que C<sub>t</sub>.',
+          B: 'Inverteu numerador e denominador.',
+          D: 'Esqueceu que C<sub>v</sub> multiplicava cada termo antes de fatorar.'
+        },
+        aiArgument: 'Fatore C<sub>v</sub> em C<sub>t</sub> = C<sub>v</sub>(1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>). Dividindo os dois lados pelo parêntese, chegamos à alternativa C.'
+      },
+      {
+        id: 21, stage: 4,
+        q: 'Quando B<sub>2</sub> dissocia em 2B·S (com C<sub>B·S</sub> = (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub>), como o termo de B aparece no denominador de C<sub>v</sub>?',
+        options: {
+          A: '(K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>',
+          B: 'K<sub>B</sub>·P<sub>B2</sub>',
+          C: '(K<sub>B</sub>·P<sub>B2</sub>)<sup>2</sup>',
+          D: 'K<sub>B</sub> / P<sub>B2</sub>'
+        },
+        correct: 'A',
+        explainCorrect: 'No balanço entra C<sub>B·S</sub> diretamente (com coeficiente 1, pois C<sub>t</sub> conta cada sítio ocupado por um átomo B). Ao fatorar C<sub>v</sub> de (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub>, sobra (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>.',
+        wrongReasons: {
+          B: 'Isso ocorreria apenas se B<sub>2</sub> adsorvesse molecularmente sem dissociar.',
+          C: 'Expoente 2 não vem do balanço de C<sub>v</sub>; o denominador inteiro pode ir ao quadrado depois na lei global.',
+          D: 'P<sub>B2</sub> sempre multiplica K<sub>B</sub> na isoterma de adsorção.'
+        },
+        aiArgument: 'No balanço C<sub>t</sub> = C<sub>v</sub> + C<sub>B·S</sub> + ..., substituímos C<sub>B·S</sub> = (K<sub>B</sub>·P<sub>B2</sub>)<sup>1/2</sup>·C<sub>v</sub>. Ao fatorar C<sub>v</sub>, fica a raiz (alternativa A).'
+      },
+      {
+        id: 22, stage: 4,
+        q: 'A e R adsorvem apenas em S<sub>1</sub>, enquanto B adsorve apenas em S<sub>2</sub>. Como fica C<sub>v1</sub>?',
+        options: {
+          A: 'C<sub>v1</sub> = C<sub>t1</sub> / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>B</sub>·P<sub>B</sub> + K<sub>R</sub>·P<sub>R</sub>)',
+          B: 'C<sub>v1</sub> = C<sub>t2</sub> / (1 + K<sub>B</sub>·P<sub>B</sub>)',
+          C: 'C<sub>v1</sub> = C<sub>t1</sub>·(1 + K<sub>A</sub>·P<sub>A</sub>)',
+          D: 'C<sub>v1</sub> = C<sub>t1</sub> / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>)'
+        },
+        correct: 'D',
+        explainCorrect: 'Como B não ocupa sítios S<sub>1</sub>, o balanço de C<sub>t1</sub> inclui apenas C<sub>v1</sub>, C<sub>A·S1</sub> e C<sub>R·S1</sub>, resultando em C<sub>v1</sub> = C<sub>t1</sub> / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>).',
+        wrongReasons: {
+          A: 'Misturou K<sub>B</sub>·P<sub>B</sub> dentro do balanço de S<sub>1</sub>, mas B só ocupa S<sub>2</sub>.',
+          B: 'Essa é a expressão de C<sub>v2</sub>, não de C<sub>v1</sub>.',
+          C: 'Multiplicou pelo fator em vez de dividir e omitiu R.'
+        },
+        aiArgument: 'B está apenas nos sítios S<sub>2</sub>, então ele não aparece no balanço dos sítios S<sub>1</sub>! Só entram A e R em C<sub>v1</sub> (alternativa D).'
+      },
+      {
+        id: 23, stage: 4,
+        q: 'No mecanismo Eley-Rideal A·S + B(g) ⇄ R·S, o gás B nunca se adsorve na superfície. Ele entra no denominador de C<sub>v</sub>?',
+        options: {
+          A: 'Sim, entra como K<sub>B</sub>·P<sub>B</sub>',
+          B: 'Não, pois o balanço de sítios contabiliza apenas espécies que ocupam sítios ativos',
+          C: 'Sim, entra como P<sub>B</sub>',
+          D: 'Só se a pressão de B for alta'
+        },
+        correct: 'B',
+        explainCorrect: 'O denominador de C<sub>v</sub> nasce do balanço de sítios C<sub>t</sub> = C<sub>v</sub> + Σ C<sub>i·S</sub>. Como B não forma espécie adsorvida B·S, ele não ocupa sítios e não entra em C<sub>v</sub>.',
+        wrongReasons: {
+          A: 'Se B não adsorve, não existe constante de equilíbrio de adsorção K<sub>B</sub>.',
+          C: 'Pressão P<sub>B</sub> sem constante K<sub>B</sub> violaria a análise dimensional do termo adimensional (1 + Σ K<sub>i</sub>P<sub>i</sub>).',
+          D: 'Independentemente da pressão, no modelo Eley-Rideal B não ocupa sítios.'
+        },
+        aiArgument: 'O denominador de C<sub>v</sub> representa apenas a fração de sítios ocupados. Se B(g) não adsorve, ele não pode aparecer no balanço de sítios (alternativa B).'
+      },
+      {
+        id: 24, stage: 4,
+        q: 'Na hidrocloração via Eley-Rideal (A(g)+S ⇄ A·S limitante; A·S+B(g) ⇄ R·S rápida; R·S ⇄ R(g)+S rápida), um colega escreveu C<sub>v</sub> = C<sub>t</sub> / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>). Onde está o erro?',
+        options: {
+          A: 'Faltou somar K<sub>B</sub>·P<sub>B</sub> no denominador',
+          B: 'Não existe K<sub>R</sub>·P<sub>R</sub> nesse balanço',
+          C: 'Como a adsorção de A é limitante, C<sub>A·S</sub> não vale K<sub>A</sub>·P<sub>A</sub>·C<sub>v</sub>; ele depende de P<sub>R</sub> / (K<sub>p</sub>·P<sub>B</sub>)',
+          D: 'Não há erro'
+        },
+        correct: 'C',
+        explainCorrect: 'Como A(g) + S ⇄ A·S é a etapa LENTA, não há quase-equilíbrio para A! Isolando C<sub>A·S</sub> pela etapa superficial rápida, obtemos C<sub>A·S</sub> = (K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub>)/(K<sub>S</sub>·P<sub>B</sub>) = K<sub>A</sub>·P<sub>R</sub>·C<sub>v</sub>/(K<sub>p</sub>·P<sub>B</sub>).',
+        wrongReasons: {
+          A: 'B reage via Eley-Rideal sem adsorver, logo não entra com K<sub>B</sub>·P<sub>B</sub>.',
+          B: 'A dessorção de R é rápida, então C<sub>R·S</sub> = K<sub>R</sub>·P<sub>R</sub>·C<sub>v</sub> está certíssimo!',
+          D: 'Há erro sim, porque o colega assumiu quase-equilíbrio na etapa limitante.'
+        },
+        aiArgument: 'Pegadinha clássica! Quando a adsorção de A é limitante, K<sub>A</sub>·P<sub>A</sub> não vai no denominador; no lugar de C<sub>A·S</sub> entra o termo vindo da etapa rápida com P<sub>R</sub>/(K<sub>p</sub>·P<sub>B</sub>) (alternativa C).'
+      },
+
+      // === ETAPA 5 (Casas 13-15) ===
+      {
+        id: 25, stage: 5,
+        q: 'Ao substituir as relações de quase-equilíbrio na etapa limitante e zerar a taxa líquida no equilíbrio (r = 0), definimos K<sub>p</sub> para escrever (P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>). Qual é o papel de K<sub>p</sub>?',
+        options: {
+          A: 'Cancelar o termo de sítios totais C<sub>t</sub>',
+          B: 'Eliminar a dependência com a temperatura',
+          C: 'Tornar o denominador igual a 1',
+          D: 'Garantir que a lei de velocidade respeite o equilíbrio termodinâmico global da reação'
+        },
+        correct: 'D',
+        explainCorrect: 'Quando a reação global atinge o equilíbrio termodinâmico (P<sub>R</sub> / (P<sub>A</sub>·P<sub>B</sub>) = K<sub>p</sub>), o numerador (P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>) zera exatamente como exige a termodinâmica!',
+        wrongReasons: {
+          A: 'C<sub>t</sub> é absorvido na constante aparente k = k<sub>S</sub>·C<sub>t</sub><sup>n</sup>·..., não é cancelado por K<sub>p</sub>.',
+          B: 'Tanto k quanto K<sub>i</sub> e K<sub>p</sub> dependem fortemente da temperatura (Arrhenius / Van \'t Hoff).',
+          C: 'K<sub>p</sub> atua no numerador (termo reversível), não altera o denominador.'
+        },
+        aiArgument: 'A constante de equilíbrio global K<sub>p</sub> = K<sub>A</sub>·K<sub>S</sub>·K<sub>R</sub>... garante consistência termodinâmica: quando −r\'<sub>A</sub> = 0, a razão de pressões iguala K<sub>p</sub> (alternativa D).'
+      },
+      {
+        id: 26, stage: 5,
+        q: 'Na lei final −r\'<sub>A</sub> = Numerador / (1 + Σ ...)<sup>n</sup>, quando o expoente n vale 2?',
+        options: {
+          A: 'Quando a etapa limitante envolve dois sítios (aparecendo C<sub>v</sub><sup>2</sup> ou C<sub>v1</sub>·C<sub>v2</sub>)',
+          B: 'Sempre que há dois reagentes na reação global',
+          C: 'Quando a reação é reversível',
+          D: 'Quando a pressão total é baixa'
+        },
+        correct: 'A',
+        explainCorrect: 'Cada concentração superficial C<sub>i·S</sub> traz um fator C<sub>v</sub>. Se a etapa limitante possui dois sítios (ex.: A·S + B·S ou A·S + S), surge C<sub>v</sub><sup>2</sup> e o denominador fica elevado ao quadrado (n = 2).',
+        wrongReasons: {
+          B: 'No mecanismo Eley-Rideal há dois reagentes (A e B), mas só 1 sítio na etapa limitante, logo n = 1.',
+          C: 'Reversibilidade afeta o numerador (− P<sub>R</sub>/K<sub>p</sub>), não o expoente n do denominador.',
+          D: 'Em pressão baixa o denominador tende a 1, mas o expoente n da fórmula depende do mecanismo.'
+        },
+        aiArgument: 'O expoente n do denominador conta quantos sítios participam da etapa limitante! Dois sítios geram C<sub>v</sub><sup>2</sup>, logo n = 2 (alternativa A).'
+      },
+      {
+        id: 27, stage: 5,
+        q: 'Para A(g)+S ⇄ A·S (rápida), A·S+B(g) ⇄ R·S (limitante), R·S ⇄ R(g)+S (rápida), qual é a lei final −r\'<sub>A</sub>?',
+        options: {
+          A: '−r\'<sub>A</sub> = k(P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>) / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>)<sup>2</sup>',
+          B: '−r\'<sub>A</sub> = k(P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>) / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>B</sub>·P<sub>B</sub> + K<sub>R</sub>·P<sub>R</sub>)',
+          C: '−r\'<sub>A</sub> = k(P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>) / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>)',
+          D: '−r\'<sub>A</sub> = k(P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>)'
+        },
+        correct: 'C',
+        explainCorrect: 'É um mecanismo Eley-Rideal com 1 sítio na etapa limitante (expoente 1) e sem adsorção de B (sem K<sub>B</sub>·P<sub>B</sub> no denominador). Logo, −r\'<sub>A</sub> = k(P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>) / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>).',
+        wrongReasons: {
+          A: 'Elevou o denominador ao quadrado, mas só participa 1 sítio (A·S) na etapa limitante.',
+          B: 'Incluiu K<sub>B</sub>·P<sub>B</sub> no denominador, porém B(g) não adsorve nesse mecanismo.',
+          D: 'Omitiu completamente a resistência de adsorção/ocupação de sítios no denominador.'
+        },
+        aiArgument: 'Confira dois pontos: 1) B(g) não adsorve (sem K<sub>B</sub>·P<sub>B</sub>); 2) apenas 1 sítio participa da etapa limitante (expoente 1). Isso leva exatamente à alternativa C.'
+      },
+      {
+        id: 28, stage: 5,
+        q: 'Com A(g)+S<sub>1</sub> ⇄ A·S<sub>1</sub> (rápida), B(g)+S<sub>2</sub> ⇄ B·S<sub>2</sub> (rápida), A·S<sub>1</sub>+B·S<sub>2</sub> ⇄ R·S<sub>1</sub>+S<sub>2</sub> (limitante) e R·S<sub>1</sub> ⇄ R(g)+S<sub>1</sub> (rápida), como fica −r\'<sub>A</sub>?',
+        options: {
+          A: '−r\'<sub>A</sub> = k(P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>) / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>B</sub>·P<sub>B</sub> + K<sub>R</sub>·P<sub>R</sub>)<sup>2</sup>',
+          B: '−r\'<sub>A</sub> = k(P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>) / [(1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>)(1 + K<sub>B</sub>·P<sub>B</sub>)]',
+          C: '−r\'<sub>A</sub> = k(P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>) / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>B</sub>·P<sub>B</sub>)',
+          D: '−r\'<sub>A</sub> = k(P<sub>A</sub> − P<sub>R</sub>/K<sub>p</sub>) / (1 + K<sub>B</sub>·P<sub>B</sub>)<sup>2</sup>'
+        },
+        correct: 'B',
+        explainCorrect: 'Como a etapa limitante envolve S<sub>1</sub> e S<sub>2</sub>, temos o produto C<sub>v1</sub>·C<sub>v2</sub>, multiplicando os dois denominadores independentes: (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub>)·(1 + K<sub>B</sub>·P<sub>B</sub>).',
+        wrongReasons: {
+          A: 'Juntou todas as espécies em um único denominador quadrado, que é o caso de sítio único S (com competição).',
+          C: 'Faltou K<sub>R</sub>·P<sub>R</sub> e não separou os dois balanços de sítios.',
+          D: 'Omitiu P<sub>B</sub> do numerador e K<sub>A</sub>·P<sub>A</sub> + K<sub>R</sub>·P<sub>R</sub> do denominador.'
+        },
+        aiArgument: 'Dois tipos de sítios independentes (S<sub>1</sub> e S<sub>2</sub>) geram o produto de dois parênteses no denominador: um para S<sub>1</sub> (A e R) e outro para S<sub>2</sub> (B) (alternativa B).'
+      },
+      {
+        id: 29, stage: 5,
+        q: 'Em um teste a composição constante (P<sub>i</sub> = y<sub>i</sub>·P<sub>T</sub>), a lei de velocidade deu −r\'<sub>A</sub> = a·P<sub>T</sub><sup>2</sup> / (1 + b·P<sub>T</sub>). Em pressões P<sub>T</sub> muito altas (b·P<sub>T</sub> ≫ 1), qual é o comportamento da velocidade?',
+        options: {
+          A: 'Torna-se constante (ordem zero em P<sub>T</sub>)',
+          B: 'Cresce com P<sub>T</sub><sup>2</sup>',
+          C: 'Cai inversamente com P<sub>T</sub>',
+          D: 'Cresce linearmente com P<sub>T</sub> (ordem 1 em P<sub>T</sub>), pois a·P<sub>T</sub><sup>2</sup> / (b·P<sub>T</sub>) = (a/b)·P<sub>T</sub>'
+        },
+        correct: 'D',
+        explainCorrect: 'Quando b·P<sub>T</sub> ≫ 1, desprezamos o "1" no denominador: −r\'<sub>A</sub> ≈ a·P<sub>T</sub><sup>2</sup> / (b·P<sub>T</sub>) = (a/b)·P<sub>T</sub>. A ordem aparente em P<sub>T</sub> cai de 2 (em baixas pressões) para 1 (em altas pressões).',
+        wrongReasons: {
+          A: 'Ordem zero ocorreria se o numerador também fosse de grau 1 em P<sub>T</sub> (ex.: a·P<sub>T</sub> / (1 + b·P<sub>T</sub>)).',
+          B: 'Crescer com P<sub>T</sub><sup>2</sup> ocorre em pressões muito BAIXAS (b·P<sub>T</sub> ≪ 1).',
+          C: 'Cair inversamente com P<sub>T</sub> ocorreria se o denominador fosse quadrático com numerador linear.'
+        },
+        aiArgument: 'Fazendo o limite de alta pressão (b·P<sub>T</sub> ≫ 1), o 1 some e ficamos com a·P<sub>T</sub><sup>2</sup> / (b·P<sub>T</sub>) = (a/b)·P<sub>T</sub> — crescimento linear de ordem 1! (alternativa D).'
+      },
+      {
+        id: 30, stage: 5,
+        q: 'Para a reação superficial limitante A·S + B·S ⇄ R·S + S (sítio único S), um colega escreveu −r\'<sub>A</sub> = k(P<sub>A</sub>·P<sub>B</sub> − P<sub>R</sub>/K<sub>p</sub>) / (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>B</sub>·P<sub>B</sub> + K<sub>R</sub>·P<sub>R</sub>). O que faltou na equação final?',
+        options: {
+          A: 'Tirar K<sub>R</sub>·P<sub>R</sub> do denominador',
+          B: 'Colocar raiz quadrada em P<sub>A</sub> e P<sub>B</sub>',
+          C: 'Elevar o denominador ao quadrado, (1 + K<sub>A</sub>·P<sub>A</sub> + K<sub>B</sub>·P<sub>B</sub> + K<sub>R</sub>·P<sub>R</sub>)<sup>2</sup>, pois há dois sítios na etapa limitante',
+          D: 'Não faltou nada'
+        },
+        correct: 'C',
+        explainCorrect: 'Em A·S + B·S ⇄ R·S + S, temos o produto C<sub>A·S</sub>·C<sub>B·S</sub>, que introduz C<sub>v</sub>·C<sub>v</sub> = C<sub>v</sub><sup>2</sup>! Portanto, o denominador deve obrigatoriamente estar elevado ao quadrado.',
+        wrongReasons: {
+          A: 'R está adsorvido como R·S no mesmo sítio S, então K<sub>R</sub>·P<sub>R</sub> deve permanecer no denominador.',
+          B: 'Não há adsorção dissociativa nesse mecanismo para exigir raiz quadrada.',
+          D: 'Faltou o expoente 2 no denominador, erro muito comum na dedução LHHW de sítio duplo.'
+        },
+        aiArgument: 'Veja a etapa limitante: A·S + B·S envolve dois sítios do mesmo tipo S! Ao substituir C<sub>A·S</sub> e C<sub>B·S</sub>, aparece C<sub>v</sub><sup>2</sup>, exigindo o quadrado no denominador (alternativa C).'
+      }
+    ];
+
+    /* =========================================================================
+       2. WEB AUDIO API SYNTHESIZER
+       ========================================================================= */
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      ensureCtx() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+      tone(freq, duration = 0.12, type = 'sine', gainVal = 0.12, delay = 0) {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+      click() { this.tone(540, 0.06, 'triangle', 0.08); },
+      vote() { this.tone(660, 0.09, 'sine', 0.1); this.tone(880, 0.11, 'sine', 0.08, 0.06); },
+      flip() { this.tone(380, 0.08, 'sine', 0.07); this.tone(560, 0.1, 'triangle', 0.07, 0.05); },
+      correct() {
+        this.tone(523.25, 0.14, 'triangle', 0.11, 0);
+        this.tone(659.25, 0.14, 'triangle', 0.11, 0.09);
+        this.tone(783.99, 0.22, 'triangle', 0.12, 0.18);
+      },
+      wrong() {
+        this.tone(330, 0.16, 'sawtooth', 0.07, 0);
+        this.tone(246.94, 0.25, 'sawtooth', 0.07, 0.14);
+      },
+      hop() {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(720, now + 0.24);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      },
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.tone(n, 0.26, 'triangle', 0.12, i * 0.11));
+      }
+    };
+
+    /* =========================================================================
+       3. APPLICATION & GAME STATE
+       ========================================================================= */
+    const appState = {
+      screen: 'home', // home | setup | game | victory
+      mode: 'solo', // online | local | solo
+      onlineRole: 'host', // host | guest
+      roomCode: '',
+      localPlayerCount: 2,
+      activeLocalSlot: 0,
+      setupPlayers: [
+        { id: 'p1', name: 'Jogador 1', gender: 'F', avatarId: 'chief', isAi: false },
+        { id: 'p2', name: 'Jogador 2', gender: 'F', avatarId: 'sites', isAi: false },
+        { id: 'p3', name: 'Jogador 3', gender: 'M', avatarId: 'surface', isAi: false },
+        { id: 'p4', name: 'Jogador 4', gender: 'F', avatarId: 'kinetic', isAi: false },
+        { id: 'p5', name: 'Jogador 5', gender: 'M', avatarId: 'eq', isAi: false }
+      ],
+      myPeerPlayerId: '',
+      lobbyJoined: false
+    };
+
+    let game = null; // Active match state
+
+    function createInitialGameState(players, mode, roomCode = '') {
+      return {
+        mode,
+        roomCode,
+        players,
+        currentSpace: 1,
+        lastCheckpoint: 1,
+        turns: 0,
+        correctCount: 0,
+        fallsCount: 0,
+        usedCardIds: [],
+        currentCardId: null,
+        phase: 'voting', // voting | consensus | debate | flipped | victory
+        localVoterIndex: 0,
+        localNeedHandoff: false,
+        secretVotes: {}, // { playerId: 'A'|'B'|'C'|'D' }
+        votedIds: [],
+        chat: [],
+        finalChoiceMode: null, // 'own' | 'other:<id>' | 'reselect'
+        finalSelectedLetter: null,
+        lastOutcomeCorrect: null,
+        pawnAnim: '' // 'hop' | 'retreat' | ''
+      };
+    }
+
+    // UI transient selection before clicking Concluir
+    let uiPendingLetter = null;
+    let uiAlbumFilter = 0;
+
+    /* =========================================================================
+       4. MULTIPLAYER ENGINE (CLOUD WSS RELAY VIA MQTT + PEERJS BACKUP)
+       ========================================================================= */
+    const RELAY_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt'
+    ];
+
+    const RTC_ICE_CONFIG = {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
+      ]
+    };
+
+    const Net = {
+      peer: null,
+      hostConn: null,
+      clientConns: [],
+      mqttClient: null,
+      mqttReady: false,
+      brokerIndex: 0,
+      isHost: false,
+      lobbyPlayers: [],
+      sessionId: 's_' + Math.random().toString(36).slice(2, 10),
+      seq: 0,
+      seenMids: new Set(),
+      topics: null,
+      joinRetryTimer: null,
+      joinTimeoutTimer: null,
+      brokerFailoverTimer: null,
+      netStatusText: '',
+
+      normalizeRoomCode(raw) {
+        const clean = String(raw || '').trim().toUpperCase();
+        if (/^\d{4}$/.test(clean)) return `CAT-${clean}`;
+        const m = clean.match(/^CAT[\s\-_]?(\d{4})$/);
+        return m ? `CAT-${m[1]}` : null;
+      },
+
+      nextMid() {
+        this.seq += 1;
+        return `${this.sessionId}_${this.seq}`;
+      },
+
+      markSeen(mid) {
+        if (!mid) return false;
+        if (this.seenMids.has(mid)) return true;
+        this.seenMids.add(mid);
+        if (this.seenMids.size > 300) {
+          const first = this.seenMids.values().next().value;
+          this.seenMids.delete(first);
+        }
+        return false;
+      },
+
+      clearJoinTimers() {
+        clearInterval(this.joinRetryTimer);
+        clearTimeout(this.joinTimeoutTimer);
+        clearTimeout(this.brokerFailoverTimer);
+        this.joinRetryTimer = null;
+        this.joinTimeoutTimer = null;
+        this.brokerFailoverTimer = null;
+      },
+
+      cleanup(sendLeave = false) {
+        if (sendLeave && appState.lobbyJoined && !this.isHost && appState.myPeerPlayerId) {
+          try {
+            this.sendToHost({ type: 'LEAVE', playerId: appState.myPeerPlayerId });
+          } catch (e) {}
+        }
+        this.clearJoinTimers();
+        try {
+          this.clientConns.forEach(c => c.conn && c.conn.close());
+          if (this.hostConn) this.hostConn.close();
+          if (this.peer) this.peer.destroy();
+          if (this.mqttClient) this.mqttClient.end(true);
+        } catch (e) {}
+        this.peer = null;
+        this.hostConn = null;
+        this.clientConns = [];
+        this.mqttClient = null;
+        this.mqttReady = false;
+        this.brokerIndex = 0;
+        this.isHost = false;
+        this.topics = null;
+        this.netStatusText = '';
+        appState.lobbyJoined = false;
+      },
+
+      generateCode() {
+        const num = Math.floor(1000 + Math.random() * 9000);
+        return `CAT-${num}`;
+      },
+
+      setNetBadge(text) {
+        this.netStatusText = text;
+        const badge = document.getElementById('lobby-net-badge');
+        if (badge) badge.textContent = text;
+      },
+
+      connectMqttForRoom(code, onReady) {
+        if (typeof mqtt === 'undefined') {
+          return;
+        }
+        const tryBroker = (idx) => {
+          if (idx >= RELAY_BROKERS.length) {
+            if (!this.peer) {
+              this.setNetBadge('🔴 Sem resposta da rede online. Verifique sua internet.');
+            }
+            return;
+          }
+          this.brokerIndex = idx;
+          if (this.mqttClient) {
+            try { this.mqttClient.end(true); } catch (e) {}
+          }
+          this.mqttReady = false;
+          const url = RELAY_BROKERS[idx];
+          const client = mqtt.connect(url, {
+            clientId: `mecanize_${this.sessionId}_${Math.random().toString(16).slice(2, 6)}`,
+            clean: true,
+            connectTimeout: 4500,
+            reconnectPeriod: 3000
+          });
+          this.mqttClient = client;
+
+          clearTimeout(this.brokerFailoverTimer);
+          this.brokerFailoverTimer = setTimeout(() => {
+            if (!this.mqttReady && this.mqttClient === client) {
+              try { client.end(true); } catch (e) {}
+              tryBroker(idx + 1);
+            }
+          }, 4800);
+
+          client.on('connect', () => {
+            clearTimeout(this.brokerFailoverTimer);
+            this.mqttReady = true;
+            const subTopic = this.isHost ? this.topics.c2h : this.topics.h2c;
+            client.subscribe(subTopic, { qos: 1 }, (err) => {
+              if (!err && onReady) onReady();
+            });
+          });
+
+          client.on('message', (_topic, payload) => {
+            try {
+              const msg = JSON.parse(payload.toString());
+              if (!msg || msg._sender === this.sessionId) return;
+              if (this.isHost) {
+                this.handleHostData((reply) => this.broadcast(reply), msg);
+              } else {
+                this.handleGuestData(msg);
+              }
+            } catch (e) {}
+          });
+
+          client.on('error', () => {
+            if (!this.mqttReady && this.mqttClient === client) {
+              clearTimeout(this.brokerFailoverTimer);
+              try { client.end(true); } catch (e) {}
+              tryBroker(idx + 1);
+            }
+          });
+        };
+
+        tryBroker(0);
+      },
+
+      startHost() {
+        if (typeof mqtt === 'undefined' && typeof Peer === 'undefined') {
+          showToast('Sem acesso à rede online. Verifique sua conexão de internet.');
+          return;
+        }
+        this.cleanup();
+        this.isHost = true;
+        const code = this.generateCode();
+        appState.roomCode = code;
+        this.topics = {
+          c2h: `mecanize-app/v1/rooms/${code}/to-host`,
+          h2c: `mecanize-app/v1/rooms/${code}/from-host`
+        };
+
+        const p0 = appState.setupPlayers[0];
+        appState.myPeerPlayerId = 'host-1';
+
+        const hostPlayer = {
+          id: 'host-1',
+          name: p0.name.trim() || 'Anfitrião',
+          gender: p0.gender,
+          avatarId: p0.avatarId,
+          isAi: false,
+          isHost: true
+        };
+
+        this.lobbyPlayers = [hostPlayer];
+        appState.lobbyJoined = true;
+        this.netStatusText = '🟡 Conectando sala à nuvem online...';
+        renderSetupScreen();
+
+        // 1) Primary universal cloud relay (works across Wi-Fi, 4G/5G, and different networks)
+        this.connectMqttForRoom(code, () => {
+          this.setNetBadge('🟢 Sala online pronta! Qualquer pessoa com internet (Wi-Fi ou 4G/5G) pode entrar pelo código.');
+          showToast(`Sala ${code} pronta!`);
+        });
+
+        // 2) Parallel PeerJS backup
+        if (typeof Peer !== 'undefined') {
+          const peerId = `mecanize-room-${code}`;
+          try {
+            this.peer = new Peer(peerId, { config: RTC_ICE_CONFIG });
+            this.peer.on('open', () => {
+              if (!this.mqttReady) {
+                this.setNetBadge('🟢 Sala online pronta! Aguardando colegas...');
+              }
+            });
+            this.peer.on('disconnected', () => {
+              try { this.peer && this.peer.reconnect(); } catch (e) {}
+            });
+            this.peer.on('error', (err) => {
+              if (err.type === 'unavailable-id' && !this.mqttReady) {
+                this.startHost();
+              }
+            });
+            this.peer.on('connection', (conn) => {
+              conn.on('data', (msg) => {
+                this.handleHostData((reply) => {
+                  try { conn.send(reply); } catch (e) {}
+                  this.broadcast(reply);
+                }, msg, conn);
+              });
+              conn.on('close', () => {
+                const idx = this.clientConns.findIndex(c => c.conn === conn);
+                if (idx !== -1) this.clientConns.splice(idx, 1);
+              });
+            });
+          } catch (e) {}
+        }
+      },
+
+      joinRoom(rawCode) {
+        if (typeof mqtt === 'undefined' && typeof Peer === 'undefined') {
+          showToast('Sem acesso à rede online. Verifique sua conexão de internet.');
+          return;
+        }
+        const code = this.normalizeRoomCode(rawCode);
+        if (!code) {
+          showToast('Digite um código válido (ex.: CAT-4821 ou 4821).');
+          return;
+        }
+        this.cleanup();
+        this.isHost = false;
+        appState.roomCode = code;
+        this.topics = {
+          c2h: `mecanize-app/v1/rooms/${code}/to-host`,
+          h2c: `mecanize-app/v1/rooms/${code}/from-host`
+        };
+
+        const myId = 'guest-' + Math.random().toString(36).slice(2, 7);
+        appState.myPeerPlayerId = myId;
+
+        const statusEl = document.getElementById('join-connecting-status');
+        const btn = document.getElementById('setup-primary-btn');
+        if (statusEl) {
+          statusEl.classList.remove('hidden');
+          statusEl.textContent = `🟡 Conectando à sala ${code}...`;
+        }
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Conectando...';
+        }
+
+        const buildJoinPayload = () => {
+          const p0 = appState.setupPlayers[0];
+          return {
+            type: 'JOIN_REQUEST',
+            player: {
+              id: myId,
+              name: p0.name.trim() || 'Convidado',
+              gender: p0.gender,
+              avatarId: p0.avatarId,
+              isAi: false,
+              isHost: false
+            }
+          };
+        };
+
+        // 1) Primary universal cloud relay (works across Wi-Fi, 4G/5G mobile data, etc.)
+        this.connectMqttForRoom(code, () => {
+          if (appState.lobbyJoined) return;
+          if (statusEl) statusEl.textContent = `🟡 Localizando anfitrião da sala ${code}...`;
+          this.sendToHost(buildJoinPayload());
+          let tries = 0;
+          clearInterval(this.joinRetryTimer);
+          this.joinRetryTimer = setInterval(() => {
+            if (appState.lobbyJoined || tries >= 4) {
+              clearInterval(this.joinRetryTimer);
+              return;
+            }
+            tries += 1;
+            this.sendToHost(buildJoinPayload());
+          }, 1800);
+        });
+
+        // 2) Parallel PeerJS backup
+        if (typeof Peer !== 'undefined') {
+          try {
+            this.peer = new Peer({ config: RTC_ICE_CONFIG });
+            this.peer.on('open', () => {
+              if (appState.lobbyJoined) return;
+              const conn = this.peer.connect(`mecanize-room-${code}`, { reliable: true });
+              this.hostConn = conn;
+              conn.on('open', () => {
+                if (!appState.lobbyJoined) {
+                  this.sendToHost(buildJoinPayload());
+                }
+              });
+              conn.on('data', (msg) => this.handleGuestData(msg));
+            });
+          } catch (e) {}
+        }
+
+        // Timeout if neither transport finds an active host within 10s
+        this.joinTimeoutTimer = setTimeout(() => {
+          if (!appState.lobbyJoined) {
+            this.cleanup();
+            if (statusEl) {
+              statusEl.classList.remove('hidden');
+              statusEl.textContent = `🔴 Sala ${code} não respondeu. Confira o código e se o anfitrião está com a sala aberta.`;
+            }
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = 'Entrar na Sala →';
+            }
+            showToast(`Não foi possível entrar na sala ${code}.`);
+          }
+        }, 10500);
+      },
+
+      broadcast(payload) {
+        const packet = { ...payload, _sender: this.sessionId, _mid: payload._mid || this.nextMid() };
+        if (this.mqttClient && this.mqttReady && this.topics) {
+          try {
+            this.mqttClient.publish(this.topics.h2c, JSON.stringify(packet), { qos: 1 });
+          } catch (e) {}
+        }
+        this.clientConns.forEach(c => {
+          if (c.conn && c.conn.open) {
+            try { c.conn.send(packet); } catch (e) {}
+          }
+        });
+      },
+
+      sendToHost(payload) {
+        const packet = { ...payload, _sender: this.sessionId, _mid: payload._mid || this.nextMid() };
+        if (this.mqttClient && this.mqttReady && this.topics) {
+          try {
+            this.mqttClient.publish(this.topics.c2h, JSON.stringify(packet), { qos: 1 });
+          } catch (e) {}
+        }
+        if (this.hostConn && this.hostConn.open) {
+          try { this.hostConn.send(packet); } catch (e) {}
+        }
+      },
+
+      broadcastLobbyOrGame() {
+        if (!game) {
+          this.broadcast({ type: 'LOBBY_UPDATE', players: this.lobbyPlayers, roomCode: appState.roomCode });
+          renderLobbyRoster();
+        } else {
+          // Hide secretVotes from guests while still in 'voting' phase!
+          const sanitized = JSON.parse(JSON.stringify(game));
+          if (sanitized.phase === 'voting') {
+            sanitized.secretVotes = {};
+          }
+          this.broadcast({ type: 'GAME_SYNC', game: sanitized });
+        }
+      },
+
+      handleHostData(replyFn, msg, peerConn = null) {
+        if (!msg || this.markSeen(msg._mid)) return;
+
+        if (msg.type === 'JOIN_REQUEST') {
+          const exists = this.lobbyPlayers.find(p => p.id === msg.player.id);
+          if (game && !exists) {
+            replyFn({ type: 'REJECT', targetId: msg.player.id, reason: 'A partida já começou.' });
+            return;
+          }
+          if (this.lobbyPlayers.length >= 5 && !exists) {
+            replyFn({ type: 'REJECT', targetId: msg.player.id, reason: 'Sala cheia (máximo 5 jogadores).' });
+            return;
+          }
+          if (peerConn && !this.clientConns.some(c => c.conn === peerConn)) {
+            this.clientConns.push({ conn: peerConn, playerId: msg.player.id });
+          }
+          if (!exists) {
+            this.lobbyPlayers.push(msg.player);
+            showToast(`${msg.player.name} entrou na sala!`);
+          }
+          this.broadcastLobbyOrGame();
+        } else if (msg.type === 'LEAVE') {
+          this.lobbyPlayers = this.lobbyPlayers.filter(p => p.id !== msg.playerId);
+          if (game) {
+            game.players = game.players.filter(p => p.id !== msg.playerId);
+          }
+          this.broadcastLobbyOrGame();
+        } else if (msg.type === 'UPDATE_PROFILE' && !game) {
+          const target = this.lobbyPlayers.find(p => p.id === msg.player.id);
+          if (target) {
+            target.name = msg.player.name || target.name;
+            target.gender = msg.player.gender;
+            target.avatarId = msg.player.avatarId;
+            this.broadcast({ type: 'LOBBY_UPDATE', players: this.lobbyPlayers, roomCode: appState.roomCode });
+            renderLobbyRoster();
+          }
+        } else if (msg.type === 'VOTE' && game) {
+          processVote(msg.playerId, msg.letter);
+        } else if (msg.type === 'CHAT' && game) {
+          game.chat.push(msg.entry);
+          this.broadcastLobbyOrGame();
+          renderGameScreen();
+        } else if (msg.type === 'SELECT_FINAL' && game) {
+          game.finalChoiceMode = msg.mode;
+          game.finalSelectedLetter = msg.letter;
+          this.broadcastLobbyOrGame();
+          renderGameScreen();
+        } else if (msg.type === 'CONFIRM_FINAL' && game) {
+          executeConfirmFinalAnswer();
+        } else if (msg.type === 'NEXT_STEP' && game) {
+          executeProceedAfterFlip();
+        }
+      },
+
+      handleGuestData(msg) {
+        if (!msg || this.markSeen(msg._mid)) return;
+
+        if (msg.type === 'REJECT') {
+          if (msg.targetId && msg.targetId !== appState.myPeerPlayerId) return;
+          this.clearJoinTimers();
+          showToast(msg.reason);
+          this.cleanup();
+          renderSetupScreen();
+        } else if (msg.type === 'LOBBY_UPDATE') {
+          const firstJoin = !appState.lobbyJoined;
+          this.clearJoinTimers();
+          this.lobbyPlayers = msg.players;
+          appState.roomCode = msg.roomCode;
+          appState.lobbyJoined = true;
+          this.netStatusText = '🟢 Conectado à sala online! Aguardando o anfitrião iniciar.';
+          if (firstJoin) {
+            renderSetupScreen();
+            showToast(`Você entrou na sala ${msg.roomCode}!`);
+          } else {
+            renderLobbyRoster();
+          }
+        } else if (msg.type === 'GAME_SYNC') {
+          this.clearJoinTimers();
+          appState.lobbyJoined = true;
+          const prevSpace = game ? game.currentSpace : 1;
+          const prevPhase = game ? game.phase : null;
+          game = msg.game;
+          if (game.phase === 'voting' && prevPhase !== 'voting') {
+            uiPendingLetter = null;
+          }
+          if (game.phase === 'victory') {
+            showVictoryScreen();
+            return;
+          }
+          if (appState.screen !== 'game') {
+            showScreen('game');
+          }
+          renderGameScreen(prevSpace !== game.currentSpace);
+        }
+      }
+    };
+
+    window.addEventListener('beforeunload', () => {
+      Net.cleanup(true);
+    });
+
+    /* =========================================================================
+       5. NAVIGATION, THEME, SETTINGS & DRAWER
+       ========================================================================= */
+    function showScreen(name) {
+      appState.screen = name;
+      ['home', 'setup', 'game', 'victory'].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
+      });
+      const pill = document.getElementById('header-mode-pill');
+      const matchCtrls = document.getElementById('drawer-match-controls');
+      if (name === 'game' && game) {
+        pill.classList.remove('hidden');
+        const label = game.mode === 'online' ? `🌐 Sala ${game.roomCode}` : game.mode === 'local' ? '🤝 Co-Op Local' : '🤖 Solo + Engenheiro IA';
+        pill.textContent = label;
+        matchCtrls.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+        matchCtrls.classList.add('hidden');
+      }
+    }
+
+    function goHome() {
+      SoundFX.click();
+      Net.cleanup(true);
+      game = null;
+      showScreen('home');
+    }
+
+    function confirmAbandonMatch() {
+      closeDrawer();
+      goHome();
+    }
+
+    function openDrawer() {
+      SoundFX.click();
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.getElementById('side-drawer').classList.add('open');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.getElementById('side-drawer').classList.remove('open');
+    }
+
+    function switchDrawerTab(tab) {
+      SoundFX.click();
+      ['config', 'help', 'album'].forEach(t => {
+        document.getElementById(`dtab-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`dpanel-${t}`).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    function openDrawerTab(tab) {
+      openDrawer();
+      switchDrawerTab(tab);
+    }
+
+    document.getElementById('open-menu-btn').addEventListener('click', openDrawer);
+
+    function setPalette(pal) {
+      SoundFX.click();
+      document.documentElement.setAttribute('data-palette', pal);
+      document.getElementById('opt-pal-pink').classList.toggle('active', pal === 'pink');
+      document.getElementById('opt-pal-purple').classList.toggle('active', pal === 'purple');
+      try { localStorage.setItem('catcoop_pal', pal); } catch (e) {}
+    }
+
+    function setBrightness(mode) {
+      SoundFX.click();
+      document.documentElement.setAttribute('data-brightness', mode);
+      document.getElementById('opt-bright-light').classList.toggle('active', mode === 'light');
+      document.getElementById('opt-bright-dark').classList.toggle('active', mode === 'dark');
+      try { localStorage.setItem('catcoop_bright', mode); } catch (e) {}
+    }
+
+    function setSoundEnabled(val) {
+      SoundFX.enabled = val;
+      if (val) SoundFX.click();
+      document.getElementById('opt-sound-on').classList.toggle('active', val);
+      document.getElementById('opt-sound-off').classList.toggle('active', !val);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    /* =========================================================================
+       6. SETUP & PLAYER SELECTION (GENDER TOGGLE ABOVE AVATAR GRID)
+       ========================================================================= */
+    function selectGameMode(mode) {
+      SoundFX.click();
+      appState.mode = mode;
+      appState.activeLocalSlot = 0;
+      appState.lobbyJoined = false;
+      Net.cleanup(true);
+      showScreen('setup');
+      renderSetupScreen();
+    }
+
+    function setOnlineRole(role) {
+      SoundFX.click();
+      appState.onlineRole = role;
+      Net.cleanup(true);
+      renderSetupScreen();
+    }
+
+    function setLocalPlayerCount(n) {
+      SoundFX.click();
+      appState.localPlayerCount = n;
+      if (appState.activeLocalSlot >= n) appState.activeLocalSlot = 0;
+      renderSetupScreen();
+    }
+
+    function selectLocalSlot(idx) {
+      SoundFX.click();
+      appState.activeLocalSlot = idx;
+      renderSetupScreen();
+    }
+
+    function syncOnlineLobbySelf() {
+      if (appState.mode !== 'online' || !appState.lobbyJoined || game) return;
+      const p0 = appState.setupPlayers[0];
+      const payload = {
+        id: appState.myPeerPlayerId,
+        name: p0.name.trim() || (Net.isHost ? 'Anfitrião' : 'Convidado'),
+        gender: p0.gender,
+        avatarId: p0.avatarId
+      };
+      if (Net.isHost && Net.lobbyPlayers && Net.lobbyPlayers[0]) {
+        Object.assign(Net.lobbyPlayers[0], payload);
+        Net.broadcast({ type: 'LOBBY_UPDATE', players: Net.lobbyPlayers, roomCode: appState.roomCode });
+        renderLobbyRoster();
+      } else if (!Net.isHost) {
+        Net.sendToHost({ type: 'UPDATE_PROFILE', player: payload });
+      }
+    }
+
+    function updateActiveSetupName(val) {
+      const idx = appState.mode === 'local' ? appState.activeLocalSlot : 0;
+      appState.setupPlayers[idx].name = val;
+      if (appState.mode === 'local') renderLocalPlayerTabs();
+      syncOnlineLobbySelf();
+    }
+
+    function setAvatarGender(gender) {
+      SoundFX.click();
+      const idx = appState.mode === 'local' ? appState.activeLocalSlot : 0;
+      appState.setupPlayers[idx].gender = gender;
+      renderGenderAndAvatars();
+      if (appState.mode === 'local') renderLocalPlayerTabs();
+      syncOnlineLobbySelf();
+    }
+
+    function selectAvatar(avatarId) {
+      SoundFX.click();
+      const idx = appState.mode === 'local' ? appState.activeLocalSlot : 0;
+      appState.setupPlayers[idx].avatarId = avatarId;
+      renderGenderAndAvatars();
+      if (appState.mode === 'local') renderLocalPlayerTabs();
+      syncOnlineLobbySelf();
+    }
+
+    function renderSetupScreen() {
+      const mode = appState.mode;
+      const titleEl = document.getElementById('setup-title');
+      const subEl = document.getElementById('setup-subtitle');
+      const onlineBar = document.getElementById('online-action-bar');
+      const joinBox = document.getElementById('online-join-box');
+      const lobbyBox = document.getElementById('online-lobby-box');
+      const localCountBar = document.getElementById('local-count-bar');
+      const localTabs = document.getElementById('local-player-tabs');
+      const soloPreview = document.getElementById('solo-ai-preview');
+      const primaryBtn = document.getElementById('setup-primary-btn');
+      const nameInput = document.getElementById('player-name-input');
+      const nameLabel = document.getElementById('player-name-label');
+
+      onlineBar.classList.toggle('hidden', mode !== 'online');
+      joinBox.classList.toggle('hidden', !(mode === 'online' && appState.onlineRole === 'guest' && !appState.lobbyJoined));
+      lobbyBox.classList.toggle('hidden', !(mode === 'online' && appState.lobbyJoined));
+      localCountBar.classList.toggle('hidden', mode !== 'local');
+      localTabs.classList.toggle('hidden', mode !== 'local');
+      soloPreview.classList.toggle('hidden', mode !== 'solo');
+
+      if (mode === 'online') {
+        titleEl.textContent = '🌐 Sala por Código (Multiplayer Online)';
+        subEl.textContent = 'Personalize seu personagem e crie uma sala ou entre com o código de um colega.';
+        document.getElementById('tab-create-room').classList.toggle('active', appState.onlineRole === 'host');
+        document.getElementById('tab-join-room').classList.toggle('active', appState.onlineRole === 'guest');
+        nameLabel.textContent = 'Seu Nome na Sala';
+        nameInput.value = appState.setupPlayers[0].name;
+
+        if (!appState.lobbyJoined) {
+          primaryBtn.textContent = appState.onlineRole === 'host' ? 'Criar Sala e Gerar Código →' : 'Entrar na Sala →';
+          primaryBtn.disabled = false;
+          const jStatus = document.getElementById('join-connecting-status');
+          if (jStatus) {
+            jStatus.textContent = '';
+            jStatus.classList.add('hidden');
+          }
+        } else if (appState.onlineRole === 'host') {
+          primaryBtn.textContent = 'Iniciar Partida com a Sala →';
+          const count = (Net.lobbyPlayers || []).length;
+          primaryBtn.disabled = count < 2;
+          renderLobbyRoster();
+        } else {
+          primaryBtn.textContent = 'Aguardando Anfitrião Iniciar...';
+          primaryBtn.disabled = true;
+          renderLobbyRoster();
+        }
+      } else if (mode === 'local') {
+        titleEl.textContent = '🤝 Cooperativo Local (Mesmo Dispositivo)';
+        subEl.textContent = 'Configure de 2 a 5 jogadores. Os votos são secretos entre cada troca de turno.';
+        document.querySelectorAll('.count-chip').forEach((c, i) => {
+          c.classList.toggle('active', i + 2 === appState.localPlayerCount);
+        });
+        const slot = appState.activeLocalSlot;
+        nameLabel.textContent = `Nome do Jogador ${slot + 1}`;
+        nameInput.value = appState.setupPlayers[slot].name;
+        renderLocalPlayerTabs();
+        primaryBtn.textContent = `Iniciar Partida (${appState.localPlayerCount} Jogadores) →`;
+        primaryBtn.disabled = false;
+      } else {
+        titleEl.textContent = '🤖 Solo com "Engenheiro IA"';
+        subEl.textContent = 'Você e o Engenheiro IA jogam juntos! Sem dicas antes do voto; debate técnico nas divergências.';
+        nameLabel.textContent = 'Seu Nome';
+        nameInput.value = appState.setupPlayers[0].name;
+        document.getElementById('solo-ai-svg').innerHTML = getAvatarSvg('M', 'chief', true);
+        primaryBtn.textContent = 'Começar em Dupla →';
+        primaryBtn.disabled = false;
+      }
+
+      renderGenderAndAvatars();
+    }
+
+    function renderLocalPlayerTabs() {
+      const wrap = document.getElementById('local-player-tabs');
+      let html = '';
+      for (let i = 0; i < appState.localPlayerCount; i++) {
+        const p = appState.setupPlayers[i];
+        const active = i === appState.activeLocalSlot ? 'active' : '';
+        html += `<button class="player-tab ${active}" type="button" onclick="selectLocalSlot(${i})">
+          ${getAvatarSvg(p.gender, p.avatarId)}
+          <span>${escapeHtml(p.name || `Jogador ${i + 1}`)}</span>
+        </button>`;
+      }
+      wrap.innerHTML = html;
+    }
+
+    function renderGenderAndAvatars() {
+      const idx = appState.mode === 'local' ? appState.activeLocalSlot : 0;
+      const p = appState.setupPlayers[idx];
+      document.getElementById('gender-btn-F').classList.toggle('active', p.gender === 'F');
+      document.getElementById('gender-btn-M').classList.toggle('active', p.gender === 'M');
+
+      const grid = document.getElementById('avatar-grid');
+      const list = AVATARS[p.gender];
+      grid.innerHTML = list.map(av => {
+        const sel = p.avatarId === av.id ? 'selected' : '';
+        return `<button class="avatar-option ${sel}" type="button" onclick="selectAvatar('${av.id}')">
+          ${getAvatarSvg(p.gender, av.id)}
+          <span class="avatar-role">${av.role}</span>
+          <span class="avatar-desc">${av.desc}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderLobbyRoster() {
+      const players = Net.lobbyPlayers || [];
+      document.getElementById('lobby-room-code').textContent = appState.roomCode || 'CAT-0000';
+      if (Net.netStatusText) {
+        Net.setNetBadge(Net.netStatusText);
+      }
+      document.getElementById('lobby-player-count').textContent = players.length;
+      document.getElementById('lobby-status-text').textContent = players.length < 2
+        ? 'Mínimo de 2 jogadores para iniciar (até 5).'
+        : 'Equipe pronta para começar!';
+      document.getElementById('lobby-roster').innerHTML = players.map(pl => `
+        <div class="roster-chip">
+          <div style="width:26px;height:26px;">${getAvatarSvg(pl.gender, pl.avatarId)}</div>
+          <span>${escapeHtml(pl.name)}${pl.isHost ? ' 👑' : ''}</span>
+        </div>
+      `).join('');
+      if (appState.mode === 'online' && appState.onlineRole === 'host' && appState.lobbyJoined) {
+        document.getElementById('setup-primary-btn').disabled = players.length < 2;
+      }
+    }
+
+    function copyTextSafe(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(okMsg))
+          .catch(() => fallbackCopyText(text, okMsg));
+      } else {
+        fallbackCopyText(text, okMsg);
+      }
+    }
+
+    function fallbackCopyText(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(okMsg);
+      } catch (e) {
+        showToast('Código: ' + text);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyRoomCode() {
+      SoundFX.click();
+      copyTextSafe(appState.roomCode, 'Código copiado: ' + appState.roomCode);
+    }
+
+    function copyRoomLink() {
+      SoundFX.click();
+      if (window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        copyTextSafe(appState.roomCode, 'Código ' + appState.roomCode + ' copiado! No celular/outro PC, abra o jogo e entre pelo código.');
+        return;
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', appState.roomCode);
+      copyTextSafe(url.toString(), 'Link da sala copiado!');
+    }
+
+    function handleSetupPrimaryAction() {
+      SoundFX.click();
+      if (appState.mode === 'online') {
+        if (!appState.lobbyJoined) {
+          if (appState.onlineRole === 'host') {
+            Net.startHost();
+          } else {
+            Net.joinRoom(document.getElementById('join-room-input').value);
+          }
+          return;
+        }
+        if (appState.onlineRole === 'host') {
+          if ((Net.lobbyPlayers || []).length < 2) {
+            showToast('Aguarde pelo menos 2 jogadores na sala.');
+            return;
+          }
+          startMatch(Net.lobbyPlayers, 'online', appState.roomCode);
+          Net.broadcastLobbyOrGame();
+        }
+      } else if (appState.mode === 'local') {
+        const players = [];
+        for (let i = 0; i < appState.localPlayerCount; i++) {
+          const sp = appState.setupPlayers[i];
+          players.push({
+            id: `local-${i + 1}`,
+            name: sp.name.trim() || `Jogador ${i + 1}`,
+            gender: sp.gender,
+            avatarId: sp.avatarId,
+            isAi: false
+          });
+        }
+        startMatch(players, 'local');
+      } else {
+        const sp = appState.setupPlayers[0];
+        const players = [
+          {
+            id: 'human-1',
+            name: sp.name.trim() || 'Você',
+            gender: sp.gender,
+            avatarId: sp.avatarId,
+            isAi: false
+          },
+          {
+            id: 'ai-eng',
+            name: 'Engenheiro IA',
+            gender: 'M',
+            avatarId: 'chief',
+            isAi: true
+          }
+        ];
+        startMatch(players, 'solo');
+      }
+    }
+
+    /* =========================================================================
+       7. GAME LOGIC, DECK SAMPLING, AI PARTNER & VOTING FLOW
+       ========================================================================= */
+    function getStageForSpace(space) {
+      if (space <= 3) return STAGES[0];
+      if (space <= 6) return STAGES[1];
+      if (space <= 9) return STAGES[2];
+      if (space <= 12) return STAGES[3];
+      return STAGES[4];
+    }
+
+    function getCheckpointForSpace(space) {
+      if (space <= 3) return 1;
+      if (space <= 6) return 4;
+      if (space <= 9) return 7;
+      if (space <= 12) return 10;
+      return 13;
+    }
+
+    function drawCardForStage(stageId) {
+      const pool = DECK.filter(c => c.stage === stageId);
+      let available = pool.filter(c => !game.usedCardIds.includes(c.id));
+      if (available.length === 0) {
+        // Reset used cards from this stage if all 6 were already seen
+        const poolIds = pool.map(c => c.id);
+        game.usedCardIds = game.usedCardIds.filter(id => !poolIds.includes(id));
+        available = pool;
+      }
+      const picked = available[Math.floor(Math.random() * available.length)];
+      game.usedCardIds.push(picked.id);
+      return picked;
+    }
+
+    function startMatch(players, mode, roomCode = '') {
+      game = createInitialGameState(players, mode, roomCode);
+      prepareNextTurn(false);
+      showScreen('game');
+      renderBoardSvg();
+      renderGameScreen(true);
+    }
+
+    function prepareNextTurn(shouldAnimateBoard = false) {
+      const st = getStageForSpace(game.currentSpace);
+      game.lastCheckpoint = getCheckpointForSpace(game.currentSpace);
+      const card = drawCardForStage(st.id);
+      game.currentCardId = card.id;
+      game.phase = 'voting';
+      game.localVoterIndex = 0;
+      game.localNeedHandoff = false;
+      game.secretVotes = {};
+      game.votedIds = [];
+      game.chat = [];
+      game.finalChoiceMode = null;
+      game.finalSelectedLetter = null;
+      game.lastOutcomeCorrect = null;
+      uiPendingLetter = null;
+
+      // In Solo mode, Engenheiro IA secretly chooses WITHOUT revealing anything before human clicks Concluir
+      if (game.mode === 'solo') {
+        const aiPick = computeAiSecretVote(card);
+        game.secretVotes['ai-eng'] = aiPick;
+        game.votedIds.push('ai-eng');
+      }
+
+      if (shouldAnimateBoard) {
+        // handled by renderGameScreen
+      }
+    }
+
+    function computeAiSecretVote(card) {
+      // ~75% chooses the technically correct answer; ~25% picks a plausible misconception so the student practices spotting errors in the debate!
+      const roll = Math.random();
+      if (roll < 0.76) return card.correct;
+      const distractors = ['A', 'B', 'C', 'D'].filter(l => l !== card.correct);
+      return distractors[Math.floor(Math.random() * distractors.length)];
+    }
+
+    function getCurrentCard() {
+      return DECK.find(c => c.id === game.currentCardId) || DECK[0];
+    }
+
+    function getMyPlayerId() {
+      if (game.mode === 'online') return appState.myPeerPlayerId;
+      if (game.mode === 'solo') return 'human-1';
+      return game.players[game.localVoterIndex]?.id;
+    }
+
+    function selectPendingLetter(letter) {
+      if (game.phase !== 'voting') return;
+      const myId = getMyPlayerId();
+      if (game.mode === 'online' && game.votedIds.includes(myId)) return;
+      SoundFX.click();
+      uiPendingLetter = letter;
+      renderCardPanel();
+    }
+
+    function submitSecretVote() {
+      if (!uiPendingLetter || game.phase !== 'voting') return;
+      const voterId = getMyPlayerId();
+      const chosen = uiPendingLetter;
+      SoundFX.vote();
+
+      if (game.mode === 'online' && !Net.isHost) {
+        // Optimistically show locked in locally while host receives
+        uiPendingLetter = null;
+        if (!game.votedIds.includes(voterId)) game.votedIds.push(voterId);
+        Net.sendToHost({ type: 'VOTE', playerId: voterId, letter: chosen });
+        renderGameScreen();
+        return;
+      }
+
+      processVote(voterId, chosen);
+    }
+
+    function processVote(playerId, letter) {
+      if (game.phase !== 'voting') return;
+      game.secretVotes[playerId] = letter;
+      if (!game.votedIds.includes(playerId)) {
+        game.votedIds.push(playerId);
+      }
+      uiPendingLetter = null;
+
+      if (game.mode === 'local') {
+        if (game.localVoterIndex + 1 < game.players.length) {
+          game.localVoterIndex += 1;
+          game.localNeedHandoff = true;
+          renderGameScreen();
+          return;
+        }
+      }
+
+      // Check if ALL players have voted
+      if (game.votedIds.length >= game.players.length) {
+        evaluateVotes();
+      }
+
+      if (game.mode === 'online' && Net.isHost) {
+        Net.broadcastLobbyOrGame();
+      }
+      renderGameScreen();
+    }
+
+    function confirmLocalHandoff() {
+      SoundFX.click();
+      game.localNeedHandoff = false;
+      uiPendingLetter = null;
+      renderCardPanel();
+    }
+
+    function evaluateVotes() {
+      const letters = game.players.map(p => game.secretVotes[p.id]);
+      const unique = [...new Set(letters)];
+
+      if (unique.length === 1) {
+        game.phase = 'consensus';
+        game.finalSelectedLetter = unique[0];
+      } else {
+        game.phase = 'debate';
+        game.finalChoiceMode = null;
+        game.finalSelectedLetter = null;
+
+        // In Solo mode, Engenheiro IA posts its stage-specific technical argument into the group chat
+        if (game.mode === 'solo') {
+          const card = getCurrentCard();
+          const aiVote = game.secretVotes['ai-eng'];
+          let msgText = '';
+          if (aiVote === card.correct) {
+            msgText = `Eu marquei ${aiVote}. ${card.aiArgument}`;
+          } else {
+            msgText = `Eu fiquei em dúvida e marquei ${aiVote} pensando em: "${card.options[aiVote]}". Mas vale conferir com atenção — qual é o seu argumento para a alternativa ${game.secretVotes['human-1']}?`;
+          }
+          game.chat.push({
+            author: 'Engenheiro IA',
+            isAi: true,
+            text: msgText
+          });
+        }
+      }
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text || !game) return;
+      SoundFX.click();
+      input.value = '';
+
+      const sender = game.mode === 'online'
+        ? (game.players.find(p => p.id === appState.myPeerPlayerId)?.name || 'Colega')
+        : game.mode === 'solo'
+        ? game.players[0].name
+        : 'Grupo Local';
+
+      const entry = { author: sender, isAi: false, text };
+
+      if (game.mode === 'online' && !Net.isHost) {
+        Net.sendToHost({ type: 'CHAT', entry });
+        return;
+      }
+
+      game.chat.push(entry);
+
+      if (game.mode === 'solo') {
+        const card = getCurrentCard();
+        const aiVote = game.secretVotes['ai-eng'];
+        const reply = aiVote === card.correct
+          ? `Bom ponto! Só reforçando a lógica da etapa: ${card.aiArgument}`
+          : `Faz sentido o que você disse! Se compararmos com a regra da etapa (${STAGES[card.stage - 1].short}), talvez a melhor escolha final seja mesmo revisar entre as duas.`;
+        game.chat.push({ author: 'Engenheiro IA', isAi: true, text: reply });
+      }
+
+      if (game.mode === 'online' && Net.isHost) {
+        Net.broadcastLobbyOrGame();
+      }
+      renderChatMessages();
+    }
+
+    function selectFinalDecisionOption(modeKey, letter) {
+      SoundFX.click();
+      if (game.mode === 'online' && !Net.isHost) {
+        Net.sendToHost({ type: 'SELECT_FINAL', mode: modeKey, letter: modeKey === 'reselect' ? null : letter });
+        return;
+      }
+      game.finalChoiceMode = modeKey;
+      game.finalSelectedLetter = modeKey === 'reselect' ? null : letter;
+      if (game.mode === 'online' && Net.isHost) Net.broadcastLobbyOrGame();
+      renderFinalChoiceBox();
+    }
+
+    function selectReselectLetter(letter) {
+      SoundFX.click();
+      if (game.mode === 'online' && !Net.isHost) {
+        Net.sendToHost({ type: 'SELECT_FINAL', mode: 'reselect', letter });
+        return;
+      }
+      game.finalChoiceMode = 'reselect';
+      game.finalSelectedLetter = letter;
+      if (game.mode === 'online' && Net.isHost) Net.broadcastLobbyOrGame();
+      renderFinalChoiceBox();
+    }
+
+    function confirmFinalAnswer() {
+      if (!game.finalSelectedLetter) return;
+      if (game.mode === 'online' && !Net.isHost) {
+        Net.sendToHost({ type: 'CONFIRM_FINAL' });
+        return;
+      }
+      executeConfirmFinalAnswer();
+    }
+
+    function executeConfirmFinalAnswer() {
+      const card = getCurrentCard();
+      const chosen = game.finalSelectedLetter;
+      const isCorrect = chosen === card.correct;
+      game.turns += 1;
+      game.lastOutcomeCorrect = isCorrect;
+      if (isCorrect) {
+        game.correctCount += 1;
+        SoundFX.correct();
+      } else {
+        SoundFX.wrong();
+      }
+      SoundFX.flip();
+      game.phase = 'flipped';
+      if (game.mode === 'online' && Net.isHost) Net.broadcastLobbyOrGame();
+      renderGameScreen();
+    }
+
+    function proceedAfterFlip() {
+      if (game.mode === 'online' && !Net.isHost) {
+        Net.sendToHost({ type: 'NEXT_STEP' });
+        return;
+      }
+      executeProceedAfterFlip();
+    }
+
+    function executeProceedAfterFlip() {
+      if (game.lastOutcomeCorrect) {
+        if (game.currentSpace >= 15) {
+          game.phase = 'victory';
+          SoundFX.victory();
+          if (game.mode === 'online' && Net.isHost) Net.broadcastLobbyOrGame();
+          showVictoryScreen();
+          return;
+        }
+        game.currentSpace += 1;
+        game.pawnAnim = 'hop';
+        SoundFX.hop();
+      } else {
+        const cp = getCheckpointForSpace(game.currentSpace);
+        if (game.currentSpace !== cp) {
+          game.fallsCount += 1;
+        }
+        game.currentSpace = cp;
+        game.pawnAnim = 'retreat';
+        SoundFX.click();
+      }
+
+      prepareNextTurn(true);
+      if (game.mode === 'online' && Net.isHost) {
+        Net.broadcastLobbyOrGame();
+      }
+      renderGameScreen(true);
+    }
+
+    function playAgain() {
+      SoundFX.click();
+      if (game.mode === 'online' && !Net.isHost) {
+        showToast('Peça ao anfitrião para iniciar uma nova partida.');
+        return;
+      }
+      startMatch(game.players, game.mode, game.roomCode);
+      if (game.mode === 'online' && Net.isHost) Net.broadcastLobbyOrGame();
+    }
+
+    /* =========================================================================
+       8. ORGANIC CURVED 15-SPACE BOARD RENDERING (SVG)
+       ========================================================================= */
+    // Sinuous 5x3 winding coordinates (1-3 L->R, 4-6 R->L, 7-9 L->R, 10-12 R->L, 13-15 L->R)
+    const BOARD_COORDS = [
+      { n: 1, x: 105, y: 72 },
+      { n: 2, x: 300, y: 54 },
+      { n: 3, x: 495, y: 80 },
+      { n: 4, x: 485, y: 188 },
+      { n: 5, x: 300, y: 205 },
+      { n: 6, x: 115, y: 185 },
+      { n: 7, x: 105, y: 302 },
+      { n: 8, x: 300, y: 286 },
+      { n: 9, x: 495, y: 310 },
+      { n: 10, x: 485, y: 418 },
+      { n: 11, x: 300, y: 435 },
+      { n: 12, x: 115, y: 415 },
+      { n: 13, x: 110, y: 534 },
+      { n: 14, x: 300, y: 552 },
+      { n: 15, x: 495, y: 528 }
+    ];
+
+    function buildCurvedPathD(coords) {
+      let d = `M ${coords[0].x} ${coords[0].y}`;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const a = coords[i];
+        const b = coords[i + 1];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        // Organic curves: wider swing when turning rows
+        if (Math.abs(dy) > 65 && Math.abs(dx) < 35) {
+          const dir = a.x > 300 ? 1 : -1;
+          d += ` C ${a.x + dir * 72} ${a.y + 32}, ${b.x + dir * 72} ${b.y - 32}, ${b.x} ${b.y}`;
+        } else {
+          const mx = (a.x + b.x) / 2;
+          d += ` C ${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`;
+        }
+      }
+      return d;
+    }
+
+    function renderBoardSvg() {
+      const svg = document.getElementById('board-svg');
+      const fullPath = buildCurvedPathD(BOARD_COORDS);
+
+      // Build background decorative stage bands + curved trail + 15 islands + pawn
+      let html = `
+        <defs>
+          <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.18"/>
+          </filter>
+        </defs>
+      `;
+
+      // Stage subtle zone labels on background
+      const zoneY = [24, 140, 255, 370, 486];
+      STAGES.forEach((st, i) => {
+        html += `<text x="20" y="${zoneY[i]}" font-size="11" font-weight="800" fill="${st.color}" opacity="0.85">${st.short.toUpperCase()} (${st.houses[0]}–${st.houses[2]})</text>`;
+      });
+
+      // Base curved path
+      html += `<path d="${fullPath}" fill="none" stroke="var(--trail-stroke)" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 8" opacity="0.7"/>`;
+      // Active progress path
+      html += `<path id="trail-progress-path" d="" fill="none" stroke="var(--trail-active)" stroke-width="8" stroke-linecap="round"/>`;
+
+      // 15 Islands
+      BOARD_COORDS.forEach(pt => {
+        const st = getStageForSpace(pt.n);
+        const isCp = CHECKPOINTS.includes(pt.n);
+        const isGoal = pt.n === 15;
+        const r = isCp || isGoal ? 27 : 22;
+
+        html += `<g class="island-node" id="node-${pt.n}" transform="translate(${pt.x}, ${pt.y})">
+          <circle class="island-ring" r="${r + 5}" fill="${st.color}" opacity="0.16"/>
+          <circle class="island-bubble" r="${r}" fill="var(--surface)" stroke="${isCp ? '#f59e0b' : st.color}" stroke-width="${isCp ? 4 : 3}" filter="url(#softGlow)"/>
+          <text y="${isCp || isGoal ? 3 : 5}" text-anchor="middle" font-size="14" font-weight="900" fill="var(--text-primary)">${pt.n}</text>
+          ${isCp ? `<rect x="-17" y="17" width="34" height="14" rx="7" fill="#f59e0b"/>
+                    <text y="27" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">🛡️ CP</text>` : ''}
+          ${isGoal ? `<rect x="-20" y="17" width="40" height="14" rx="7" fill="#10b981"/>
+                      <text y="27" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">🏆 FIM</text>` : ''}
+        </g>`;
+      });
+
+      // Team Cooperative Pawn
+      html += `<g id="team-pawn" transform="translate(${BOARD_COORDS[0].x}, ${BOARD_COORDS[0].y})">
+        <g id="pawn-visual">
+          <circle cy="-24" r="19" fill="var(--accent)" stroke="#ffffff" stroke-width="3.5" filter="url(#softGlow)"/>
+          <text y="-18" text-anchor="middle" font-size="16">⚗️</text>
+          <polygon points="-7,-8 7,-8 0,2" fill="var(--accent)"/>
+        </g>
+      </g>`;
+
+      svg.innerHTML = html;
+    }
+
+    function updateBoardVisuals(animatePawn = false) {
+      if (!game) return;
+      const cur = game.currentSpace;
+      const cp = getCheckpointForSpace(cur);
+      const st = getStageForSpace(cur);
+
+      document.getElementById('hud-space').textContent = `${cur} / 15`;
+      document.getElementById('hud-checkpoint').textContent = `Casa ${cp}`;
+      document.getElementById('hud-accuracy').textContent = `${game.correctCount} / ${game.turns}`;
+      document.getElementById('board-stage-label').textContent = st.title;
+      document.getElementById('board-cp-tag').textContent = `🛡️ CP: Casa ${cp}`;
+
+      // Highlight visited islands
+      BOARD_COORDS.forEach(pt => {
+        const g = document.getElementById(`node-${pt.n}`);
+        if (!g) return;
+        const bubble = g.querySelector('.island-bubble');
+        const txt = g.querySelector('text');
+        const stPt = getStageForSpace(pt.n);
+        if (pt.n < cur) {
+          bubble.setAttribute('fill', stPt.color);
+          txt.setAttribute('fill', '#ffffff');
+        } else if (pt.n === cur) {
+          bubble.setAttribute('fill', 'var(--accent-soft)');
+          txt.setAttribute('fill', 'var(--accent)');
+        } else {
+          bubble.setAttribute('fill', 'var(--surface)');
+          txt.setAttribute('fill', 'var(--text-primary)');
+        }
+      });
+
+      // Progress curve up to current space
+      const progPath = document.getElementById('trail-progress-path');
+      if (progPath) {
+        progPath.setAttribute('d', cur > 1 ? buildCurvedPathD(BOARD_COORDS.slice(0, cur)) : '');
+      }
+
+      // Move pawn
+      const target = BOARD_COORDS[cur - 1];
+      const pawn = document.getElementById('team-pawn');
+      if (pawn && target) {
+        pawn.classList.remove('pawn-hopping', 'pawn-retreating');
+        pawn.setAttribute('transform', `translate(${target.x}, ${target.y})`);
+        if (animatePawn && game.pawnAnim) {
+          void pawn.offsetWidth;
+          pawn.classList.add(game.pawnAnim === 'hop' ? 'pawn-hopping' : 'pawn-retreating');
+          game.pawnAnim = '';
+        }
+      }
+
+      // Team strip
+      const strip = document.getElementById('team-strip');
+      strip.innerHTML = game.players.map(pl => {
+        const voted = game.votedIds.includes(pl.id);
+        return `<div class="team-member-pill ${voted ? 'voted' : ''}">
+          <div style="width:20px;height:20px;">${getAvatarSvg(pl.gender, pl.avatarId, pl.isAi)}</div>
+          <span>${escapeHtml(pl.name)}</span>
+          <span>${voted ? '✓' : '…'}</span>
+        </div>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       9. RENDER GAME CARD, VOTING, DEBATE CHAT & 3D FLIP
+       ========================================================================= */
+    function renderGameScreen(animatePawn = false) {
+      if (!game) return;
+      updateBoardVisuals(animatePawn);
+      renderCardPanel();
+    }
+
+    function renderCardPanel() {
+      const card = getCurrentCard();
+      const st = STAGES[card.stage - 1];
+      const card3d = document.getElementById('active-card-3d');
+
+      card3d.classList.toggle('is-flipped', game.phase === 'flipped');
+
+      document.getElementById('card-stage-badge').textContent = `Etapa ${card.stage} • Carta #${card.id}`;
+      const phaseLabels = {
+        voting: '🗳️ Voto Secreto',
+        consensus: '🎯 Consenso',
+        debate: '💬 Debate em Grupo',
+        flipped: game.lastOutcomeCorrect ? '✅ Acerto!' : '❌ Recuo ao CP'
+      };
+      document.getElementById('card-phase-badge').textContent = phaseLabels[game.phase] || '';
+
+      const handoffBox = document.getElementById('local-handoff');
+      const votingArea = document.getElementById('voting-area');
+      const consensusPanel = document.getElementById('consensus-panel');
+      const debatePanel = document.getElementById('debate-panel');
+
+      handoffBox.classList.add('hidden');
+      votingArea.classList.add('hidden');
+      consensusPanel.classList.add('hidden');
+      debatePanel.classList.add('hidden');
+
+      if (game.phase === 'voting') {
+        if (game.mode === 'local' && game.localNeedHandoff) {
+          const nextP = game.players[game.localVoterIndex];
+          handoffBox.classList.remove('hidden');
+          document.getElementById('handoff-avatar').innerHTML = getAvatarSvg(nextP.gender, nextP.avatarId);
+          document.getElementById('handoff-title').textContent = `Passe para ${nextP.name}`;
+        } else {
+          votingArea.classList.remove('hidden');
+          renderVotingArea(card);
+        }
+      } else if (game.phase === 'consensus') {
+        votingArea.classList.remove('hidden');
+        renderVotingArea(card, true);
+        consensusPanel.classList.remove('hidden');
+        renderConsensusPanel(card);
+      } else if (game.phase === 'debate') {
+        votingArea.classList.remove('hidden');
+        renderVotingArea(card, true);
+        debatePanel.classList.remove('hidden');
+        renderDebatePanel(card);
+      } else if (game.phase === 'flipped') {
+        renderCardBack(card);
+      }
+    }
+
+    function renderVotingArea(card, locked = false) {
+      const myId = getMyPlayerId();
+      const myPlayer = game.players.find(p => p.id === myId) || game.players[0];
+      const alreadyVoted = game.votedIds.includes(myId);
+
+      const leftEl = document.getElementById('voter-banner-left');
+      const rightEl = document.getElementById('voter-banner-right');
+
+      if (locked) {
+        leftEl.textContent = 'Todos os votos foram registrados!';
+        rightEl.textContent = 'Votos revelados abaixo';
+      } else if (alreadyVoted) {
+        leftEl.textContent = `${myPlayer.name}: voto registrado em segredo ✓`;
+        rightEl.textContent = `(${game.votedIds.length}/${game.players.length} concluíram)`;
+      } else {
+        leftEl.textContent = `Voto Secreto — ${myPlayer.name}`;
+        rightEl.textContent = 'Selecione e clique em Concluir';
+      }
+
+      document.getElementById('card-question-text').innerHTML = card.q;
+
+      const listEl = document.getElementById('card-options-list');
+      listEl.innerHTML = ['A', 'B', 'C', 'D'].map(letter => {
+        const isSel = !locked && !alreadyVoted && uiPendingLetter === letter;
+        const disabled = locked || alreadyVoted ? 'disabled' : '';
+        return `<button class="option-btn ${isSel ? 'selected' : ''}" type="button" ${disabled} onclick="selectPendingLetter('${letter}')">
+          <span class="option-letter">${letter}</span>
+          <span>${card.options[letter]}</span>
+        </button>`;
+      }).join('');
+
+      const voteActionsRow = document.getElementById('vote-actions-row');
+      voteActionsRow.classList.toggle('hidden', locked);
+      if (!locked) {
+        const btn = document.getElementById('btn-concluir-vote');
+        const hint = document.getElementById('vote-wait-hint');
+        btn.disabled = alreadyVoted || !uiPendingLetter;
+        hint.textContent = alreadyVoted
+          ? `Aguardando colegas (${game.votedIds.length}/${game.players.length})...`
+          : (uiPendingLetter ? `Alternativa ${uiPendingLetter} selecionada — clique em Concluir` : 'Escolha uma alternativa acima');
+      }
+    }
+
+    function renderConsensusPanel(card) {
+      const agreedLetter = game.finalSelectedLetter;
+      document.getElementById('consensus-votes').innerHTML = game.players.map(pl => `
+        <span class="vote-pill">${escapeHtml(pl.name)}: <strong>${game.secretVotes[pl.id]}</strong></span>
+      `).join('');
+      document.getElementById('consensus-text').innerHTML =
+        `Todos escolheram a alternativa <strong>${agreedLetter})</strong> ${card.options[agreedLetter]}.`;
+      const btn = document.getElementById('btn-confirm-consensus');
+      if (game.mode === 'online' && !Net.isHost) {
+        btn.textContent = 'Confirmar Resposta do Grupo ↻';
+      } else {
+        btn.textContent = `Confirmar Resposta (${agreedLetter}) e Virar Carta ↻`;
+      }
+    }
+
+    function renderDebatePanel(card) {
+      document.getElementById('debate-votes-summary').innerHTML = game.players.map(pl => `
+        <span class="vote-pill">${escapeHtml(pl.name)}: <strong>${game.secretVotes[pl.id]}</strong></span>
+      `).join('');
+      renderChatMessages();
+      renderFinalChoiceBox();
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById('chat-messages');
+      if (!game.chat.length) {
+        box.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:8px;">
+          Chat do grupo aberto — conversem para decidir a melhor resposta!
+        </div>`;
+      } else {
+        box.innerHTML = game.chat.map(m => `
+          <div class="chat-msg ${m.isAi ? 'ai-msg' : ''}">
+            <div class="chat-msg-author">${m.isAi ? '🤖 ' : ''}${escapeHtml(m.author)}</div>
+            <div>${escapeHtml(m.text)}</div>
+          </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function renderFinalChoiceBox() {
+      const card = getCurrentCard();
+      const optsWrap = document.getElementById('final-choice-options');
+      const reselectBox = document.getElementById('reselect-box');
+      const reselectGrid = document.getElementById('reselect-grid');
+      const btnConcluir = document.getElementById('btn-concluir-final');
+
+      let html = '';
+
+      if (game.mode === 'solo') {
+        const myVote = game.secretVotes['human-1'];
+        const aiVote = game.secretVotes['ai-eng'];
+        html += `
+          <button class="final-choice-btn ${game.finalChoiceMode === 'own' ? 'selected' : ''}" type="button" onclick="selectFinalDecisionOption('own', '${myVote}')">
+            <span><strong>Sua resposta (${myVote}):</strong> ${card.options[myVote]}</span>
+            <span>${game.finalChoiceMode === 'own' ? '●' : '○'}</span>
+          </button>
+          <button class="final-choice-btn ${game.finalChoiceMode === 'ai' ? 'selected' : ''}" type="button" onclick="selectFinalDecisionOption('ai', '${aiVote}')">
+            <span><strong>Resposta do Engenheiro (${aiVote}):</strong> ${card.options[aiVote]}</span>
+            <span>${game.finalChoiceMode === 'ai' ? '●' : '○'}</span>
+          </button>
+        `;
+      } else if (game.mode === 'online') {
+        const myId = getMyPlayerId();
+        const myVote = game.secretVotes[myId];
+        html += `
+          <button class="final-choice-btn ${game.finalChoiceMode === 'own' ? 'selected' : ''}" type="button" onclick="selectFinalDecisionOption('own', '${myVote}')">
+            <span><strong>Sua resposta (${myVote}):</strong> ${card.options[myVote]}</span>
+            <span>${game.finalChoiceMode === 'own' ? '●' : '○'}</span>
+          </button>
+        `;
+        // Group distinct votes from other colleagues
+        const byLetter = {};
+        game.players.forEach(pl => {
+          if (pl.id === myId) return;
+          const v = game.secretVotes[pl.id];
+          if (!byLetter[v]) byLetter[v] = [];
+          byLetter[v].push(pl.name);
+        });
+        Object.keys(byLetter).forEach(letter => {
+          const modeKey = `peer_${letter}`;
+          const names = byLetter[letter].join(', ');
+          html += `
+            <button class="final-choice-btn ${game.finalChoiceMode === modeKey ? 'selected' : ''}" type="button" onclick="selectFinalDecisionOption('${modeKey}', '${letter}')">
+              <span><strong>Resposta de ${escapeHtml(names)} (${letter}):</strong> ${card.options[letter]}</span>
+              <span>${game.finalChoiceMode === modeKey ? '●' : '○'}</span>
+            </button>
+          `;
+        });
+      } else {
+        // Local Co-Op: show each distinct voted option with player names
+        const byLetter = {};
+        game.players.forEach(pl => {
+          const v = game.secretVotes[pl.id];
+          if (!byLetter[v]) byLetter[v] = [];
+          byLetter[v].push(pl.name);
+        });
+        Object.keys(byLetter).forEach((letter, idx) => {
+          const modeKey = `local_${letter}`;
+          const labelPrefix = idx === 0 ? 'Sua resposta' : 'Resposta do(a) Colega';
+          const names = byLetter[letter].join(', ');
+          html += `
+            <button class="final-choice-btn ${game.finalChoiceMode === modeKey ? 'selected' : ''}" type="button" onclick="selectFinalDecisionOption('${modeKey}', '${letter}')">
+              <span><strong>${labelPrefix} — ${escapeHtml(names)} (${letter}):</strong> ${card.options[letter]}</span>
+              <span>${game.finalChoiceMode === modeKey ? '●' : '○'}</span>
+            </button>
+          `;
+        });
+      }
+
+      // Third explicit option: choose again among A, B, C, D
+      html += `
+        <button class="final-choice-btn ${game.finalChoiceMode === 'reselect' ? 'selected' : ''}" type="button" onclick="selectFinalDecisionOption('reselect', null)">
+          <span><strong>Outra resposta:</strong> Escolher entre A, B, C e D de novo</span>
+          <span>${game.finalChoiceMode === 'reselect' ? '●' : '○'}</span>
+        </button>
+      `;
+
+      optsWrap.innerHTML = html;
+
+      const isReselect = game.finalChoiceMode === 'reselect';
+      reselectBox.classList.toggle('hidden', !isReselect);
+      if (isReselect) {
+        reselectGrid.innerHTML = ['A', 'B', 'C', 'D'].map(l => `
+          <button class="reselect-opt ${game.finalSelectedLetter === l ? 'selected' : ''}" type="button" onclick="selectReselectLetter('${l}')">
+            <strong>${l})</strong> ${card.options[l]}
+          </button>
+        `).join('');
+      }
+
+      btnConcluir.disabled = !game.finalSelectedLetter;
+      btnConcluir.textContent = game.finalSelectedLetter
+        ? `Concluir e Enviar (${game.finalSelectedLetter}) ↻`
+        : 'Selecione uma opção acima e clique em Concluir';
+    }
+
+    function renderCardBack(card) {
+      const chosen = game.finalSelectedLetter;
+      const isCorrect = game.lastOutcomeCorrect;
+      const cp = getCheckpointForSpace(game.currentSpace);
+
+      document.getElementById('back-stage-badge').textContent = `Etapa ${card.stage} • Carta #${card.id}`;
+      document.getElementById('back-choice-badge').textContent = `Enviada: ${chosen} | Gabarito: ${card.correct}`;
+
+      const banner = document.getElementById('result-banner');
+      banner.className = `result-banner ${isCorrect ? 'correct' : 'wrong'}`;
+      document.getElementById('result-title').textContent = isCorrect
+        ? '✅ Resposta Correta!'
+        : `❌ Resposta Incorreta — Recuo para a Casa ${cp}`;
+      document.getElementById('result-subtitle').innerHTML = isCorrect
+        ? `Gabarito <strong>${card.correct})</strong> ${card.options[card.correct]}`
+        : `O grupo marcou <strong>${chosen})</strong>, mas o gabarito é <strong>${card.correct})</strong> ${card.options[card.correct]}.`;
+
+      const wrongBox = document.getElementById('wrong-why-box');
+      if (!isCorrect) {
+        wrongBox.classList.remove('hidden');
+        document.getElementById('wrong-why-text').innerHTML =
+          `<strong>Alternativa ${chosen}:</strong> ${card.wrongReasons[chosen]}`;
+      } else {
+        wrongBox.classList.add('hidden');
+      }
+
+      document.getElementById('correct-logic-text').innerHTML = card.explainCorrect;
+
+      const nextBtn = document.getElementById('btn-next-step');
+      if (isCorrect) {
+        nextBtn.textContent = game.currentSpace >= 15
+          ? 'Concluir Casa 15 e Ver Vitória! 🏆'
+          : `Avançar para a Casa ${game.currentSpace + 1} 🚀`;
+      } else {
+        nextBtn.textContent = game.currentSpace === cp
+          ? `Permanecer no Checkpoint (Casa ${cp}) ↻`
+          : `Recuar ao Checkpoint (Casa ${cp}) ↩️`;
+      }
+    }
+
+    function showVictoryScreen() {
+      showScreen('victory');
+      document.getElementById('vic-turns').textContent = game.turns;
+      const acc = game.turns ? Math.round((game.correctCount / game.turns) * 100) : 100;
+      document.getElementById('vic-acc').textContent = `${acc}%`;
+      document.getElementById('vic-falls').textContent = game.fallsCount;
+      document.getElementById('victory-team').innerHTML = game.players.map(pl => `
+        <div class="roster-chip">
+          <div style="width:28px;height:28px;">${getAvatarSvg(pl.gender, pl.avatarId, pl.isAi)}</div>
+          <span>${escapeHtml(pl.name)}</span>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       10. STICKER ALBUM (ALL 30 VIKINGS CARDS INSIDE SIDE DRAWER)
+       ========================================================================= */
+    function filterAlbum(stageId, btnEl) {
+      SoundFX.click();
+      uiAlbumFilter = stageId;
+      document.querySelectorAll('.album-filter-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderAlbumGrid();
+    }
+
+    function renderAlbumGrid() {
+      const grid = document.getElementById('album-grid');
+      const cards = uiAlbumFilter === 0 ? DECK : DECK.filter(c => c.stage === uiAlbumFilter);
+
+      grid.innerHTML = cards.map(c => {
+        const st = STAGES[c.stage - 1];
+        const wrongList = ['A', 'B', 'C', 'D']
+          .filter(l => l !== c.correct)
+          .map(l => `<div style="margin-top:4px;"><strong>${l}:</strong> ${c.wrongReasons[l]}</div>`)
+          .join('');
+
+        return `<div class="sticker-scene" onclick="this.querySelector('.sticker-inner').classList.toggle('flipped'); SoundFX.flip();">
+          <div class="sticker-inner">
+            <div class="sticker-face sticker-front">
+              <div class="sticker-top">
+                <span>ETAPA ${c.stage} • ${st.short.toUpperCase()}</span>
+                <span>Carta #${c.id}/30</span>
+              </div>
+              <div class="sticker-q">${c.q}</div>
+              <div class="sticker-opts">
+                ${['A', 'B', 'C', 'D'].map(l => `
+                  <div class="sticker-opt ${l === c.correct ? 'is-correct' : ''}">
+                    <strong>${l})</strong> ${c.options[l]} ${l === c.correct ? '✓' : ''}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="sticker-hint">↻ Clique para virar e ver "Por que esta é a correta?"</div>
+            </div>
+            <div class="sticker-face sticker-back">
+              <div class="sticker-top">
+                <span>POR QUE ESTA É A CORRETA?</span>
+                <span>Gabarito: ${c.correct}</span>
+              </div>
+              <p style="font-size:0.84rem; font-weight:700; color:var(--success); margin-bottom:8px;">
+                ✓ ${c.explainCorrect}
+              </p>
+              <div style="font-size:0.78rem; color:var(--text-secondary); border-top:1px solid var(--border); padding-top:6px;">
+                <strong>Por que as outras falham:</strong>
+                ${wrongList}
+              </div>
+              <div class="sticker-hint">↻ Clique para voltar</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    /* =========================================================================
+       11. UTILITIES & INITIALIZATION
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    (function init() {
+      try {
+        const pal = localStorage.getItem('catcoop_pal');
+        const br = localStorage.getItem('catcoop_bright');
+        if (pal === 'pink' || pal === 'purple') setPalette(pal);
+        if (br === 'light' || br === 'dark') setBrightness(br);
+      } catch (e) {}
+
+      renderAlbumGrid();
+      renderBoardSvg();
+
+      // Check invite link ?room=CAT-XXXX
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      if (roomParam) {
+        appState.mode = 'online';
+        appState.onlineRole = 'guest';
+        showScreen('setup');
+        renderSetupScreen();
+        document.getElementById('join-room-input').value = roomParam.toUpperCase();
+      }
+    })();
+  </script>
+</body>
+</html>
